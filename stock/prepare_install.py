@@ -9,10 +9,10 @@ from pathlib import Path
 import argparse,hashlib,json,lzma,os,re,shlex,socket,struct,subprocess,sys,tarfile,zlib
 from images import fdt,personalise,ram_variant,bootcmd
 
-BOOTLOADER_SHA='ab6b0f064965af4f3782d06ad55c9db77e4ad40f1b7bbe034f230e29a9e2f1d6'
 def sha(b):return hashlib.sha256(b).hexdigest()
 def stock_defaults(bootloader):
- if sha(bootloader)!=BOOTLOADER_SHA:raise ValueError('Bootloader defaults require the supported exact APPSBL')
+ # Stock B18 rebuilds need not share one fixed complete-image hash.
+ if len(bootloader)!=0x140000 or bootloader[:6]!=b'\x7fELF\x01\x01' or struct.unpack_from('<H',bootloader,18)[0]!=40:raise ValueError('Expected stock ARM32 APPSBL image')
  marker=bootloader.index(b'bootcmd=bootipq');start=bootloader.index(b'bootargs=',max(0,marker-100));end=bootloader.index(b'\0\0',start)
  entries=bootloader[start:end].split(b'\0');values=dict(x.split(b'=',1) for x in entries)
  if values.get(b'bootcmd')!=b'bootipq' or len(values)!=14:raise ValueError('Unexpected compiled ENV defaults')
@@ -84,7 +84,7 @@ def main():
    else:
     backups[str(i)]={'bytes':size,'sha256':d.read('sha256sum '+source).decode().split()[0]}
    print(f'MTD{i}: checked',flush=True)
-  if any(backups[str(i)]['sha256']!=BOOTLOADER_SHA for i in [11,12]):raise ValueError('Unsupported bootloader; no plan generated')
+  if backups['11']['sha256']!=backups['12']['sha256']:raise ValueError('The two stock bootloader copies differ; no plan generated')
   # Attachment is read-only because ALL 25 MTDs were checked read-only above.
   if b'ubi0' not in d.read('ls /sys/class/ubi'):d.read('ubiattach /dev/ubi_ctrl -m 21 -d 0')
   if d.read('cat /sys/class/ubi/ubi0/mtd_num').strip()!=b'21':raise ValueError('Stock UBI must be attached read-only')

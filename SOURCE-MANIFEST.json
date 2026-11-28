@@ -678,8 +678,8 @@
       "sha256": "674dc42df3642e2127f3df876e545b23b791591bcc5f995723d72fe55f9e672a"
     },
     "stock/prepare_install.py": {
-      "bytes": 13313,
-      "sha256": "beea121e274da4e97f7deaca3566adfe14bf742ff671d402d9600b0353f53dd9"
+      "bytes": 13360,
+      "sha256": "664a51d6ca7cf7fe9f1c06557d606e215cf8b51db04774c92ac9ff25da83805c"
     },
     "stock/README.md": {
       "bytes": 6287,
@@ -916,6 +916,10 @@
     "stock/tests/test_first_install.py": {
       "bytes": 2383,
       "sha256": "8f010d3b1eff7361de0f0872afccc55b929de89a027bd5766fcef1fdb562f505"
+    },
+    "stock/tests/test_bootloader_defaults.py": {
+      "bytes": 1465,
+      "sha256": "0fe2339b6189047c648bb849c7f4b5822c2b70d8a3df96d6131a78ffeb432bda"
     }
   }
 }
