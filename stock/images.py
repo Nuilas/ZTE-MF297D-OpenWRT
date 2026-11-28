@@ -54,7 +54,11 @@ def ram_variant(template,profile,mode,token):
  if len(cpio)>reserved:raise ValueError('Initramfs outgrew section')
  image[offset:offset+reserved]=cpio.ljust(reserved,b'\0')
  for k in ['linux,initrd-start','linux,initrd-end']:dt['/chosen'].pop(k,None)
- args='console=ttyMSM0,115200n8 root=/dev/ram0 rdinit=/init rootfstype=ramfs coherent_pool=2M reset_devices maxcpus=1 clk_ignore_unused panic=20'
+ # Limit the early ARM64 RAM boot to CPU0.  maxcpus=1 alone can leave the
+ # secondary CPU in a stuck state after the stock 32-bit -> ARM64 handoff;
+ # nr_cpus=1 prevents CPU1 from being created during early boot.  The S18
+ # hotplug service therefore skips CPU1 when its sysfs node is absent.
+ args='console=ttyMSM0,115200n8 root=/dev/ram0 rdinit=/init rootfstype=ramfs coherent_pool=2M reset_devices maxcpus=1 nr_cpus=1 clk_ignore_unused panic=20'
  args+=(' mf297d.recovery=1' if mode=='recovery' else ' mf297d.install_stock='+('1' if mode=='phase-a' else '2'))+' mf297d.owner_token='+token
  dt['/chosen']['bootargs']=(args+'\0').encode()
  part=[n for n,p in dt.items() if p.get('label')==b'rootfs\0']

@@ -13,7 +13,7 @@ from controller import Manager, generate_password
 from flash_backup import run_backup
 import windows_net
 
-VERSION = '1.0.0'
+VERSION = '1.0.5'
 
 class Application:
     def __init__(self, root, data_dir, preview=False):
@@ -21,6 +21,7 @@ class Application:
         self.events = queue.Queue()
         self.manager = Manager(self.data_dir, logger=lambda text:self.events.put(('log', text)))
         self.busy = False
+        self.progress_running = False
         self.adapter_items = []
         self.closing = False
         self.password = tk.StringVar(value=generate_password())
@@ -93,7 +94,7 @@ class Application:
         header=ttk.Frame(self.root,padding=(24,18))
         header.pack(fill='x')
         ttk.Label(header,text='MF297D Yerel Yönetici',style='Title.TLabel').pack(anchor='w')
-        ttk.Label(header,text='Bağımsız ACS  ·  sUser  ·  LAN root Telnet  ·  Yedekleme',style='Muted.TLabel').pack(anchor='w',pady=(4,0))
+        ttk.Label(header,text='MF297D için Telnet açma ve yedekleme yardımcısı',style='Muted.TLabel').pack(anchor='w',pady=(4,0))
         toolbar=ttk.Frame(header)
         toolbar.pack(fill='x',pady=(12,0))
         admin='Yönetici yetkisi açık' if windows_net.is_admin() else 'Ağ işlemleri için yönetici yetkisi gerekli'
@@ -108,14 +109,14 @@ class Application:
         logs=ttk.Frame(tabs,padding=(0,14));logs.columnconfigure(0,weight=1);logs.rowconfigure(0,weight=1)
         tabs.add(setup_outer,text='Kurulum');tabs.add(backup_outer,text='Yedekler');tabs.add(logs,text='Kayıtlar')
 
-        net=self.card(setup,'1  Ethernet ve WAN bağlantısı',0)
+        net=self.card(setup,'1  Modemi hazırlayın ve bağlantıyı başlatın',0)
         self.combo=ttk.Combobox(net,textvariable=self.adapter_choice,state='readonly',width=62)
         self.combo.grid(row=1,column=0,columnspan=2,sticky='ew',padx=(0,10))
         ttk.Button(net,text='Yenile',command=self.refresh).grid(row=1,column=2)
-        ttk.Label(net,text='Modem kablosunu WAN’a takın. WAN modu: Dinamik IP (DHCP) veya 192.168.50.2/24.\nStatik modda ağ geçidi ve DNS: 192.168.50.1. Diğer ACS programlarını kapatın.',style='Card.TLabel',wraplength=960).grid(row=2,column=0,columnspan=4,sticky='w',pady=10)
+        ttk.Label(net,text='1. Modem panelinde çalışma modunu Kablo Genişbant yapın.\n2. WAN sayfasında Statik IP seçin. IP: 192.168.50.2 · Maske: 255.255.255.0\n   Ağ geçidi ve iki DNS alanı: 192.168.50.1. Uygula ile kaydedin.\n3. PC kablosunu modemin WAN/LAN yazan portuna takın. Yukarıdan Ethernet kartınızı seçin.\n4. WAN servislerini başlat düğmesine basın, ardından modemi yeniden başlatın.\n5. Altta modem bilgisi görününceye kadar bekleyin. MF297D hazır yazınca 2. adıma geçin.',style='Card.TLabel',wraplength=960).grid(row=2,column=0,columnspan=4,sticky='w',pady=10)
         self.start_button=ttk.Button(net,text='WAN servislerini başlat',style='Accent.TButton',command=self.start)
         self.start_button.grid(row=3,column=0,sticky='w')
-        ttk.Label(net,text='Yalnız seçili Ethernet  →  bilgisayar 192.168.50.1  /  modem 192.168.50.2',style='Card.TLabel').grid(row=4,column=0,columnspan=4,sticky='w',pady=(10,0))
+        ttk.Label(net,text='Program bilgisayarın seçili Ethernet adresini otomatik olarak 192.168.50.1 yapar.',style='Card.TLabel').grid(row=4,column=0,columnspan=4,sticky='w',pady=(10,0))
 
         account=self.card(setup,'2  sUser parolası ve LAN Telnet',1)
         ttk.Label(account,text='sUser parolası',style='Card.TLabel').grid(row=1,column=0,sticky='w')
@@ -123,14 +124,14 @@ class Application:
         self.password_entry.grid(row=1,column=1,sticky='ew',padx=10)
         ttk.Button(account,text='Yeni üret',command=lambda:self.password.set(generate_password())).grid(row=1,column=2,padx=(0,8))
         ttk.Checkbutton(account,text='Göster',variable=self.show_password,command=lambda:self.password_entry.configure(show='' if self.show_password.get() else '●')).grid(row=1,column=3)
-        ttk.Checkbutton(account,text='sUser parolasını bu değerle değiştir (kapalıysa mevcut parolayı girin)',variable=self.change_password).grid(row=2,column=0,columnspan=4,sticky='w',pady=10)
-        ttk.Label(account,text='Modem MF297D ve hesap sUser olarak doğrulanır. Geçici WAN Telnet 2323 açılır,\nroot kimliği kontrol edilir, LAN Telnet kaydedilir ve WAN Telnet tekrar kapatılır.',style='Card.TLabel').grid(row=3,column=0,columnspan=4,sticky='w',pady=(0,10))
+        ttk.Checkbutton(account,text='Yeni sUser parolası belirle',variable=self.change_password).grid(row=2,column=0,columnspan=4,sticky='w',pady=10)
+        ttk.Label(account,text='1. Kutucuk işaretliyse yukarıdaki parola cihazın yeni sUser parolası olur.\n   Mevcut sUser parolanızı kullanacaksanız kutucuğu kaldırıp parolanızı yazın.\n2. Parolayı kopyala ile saklayın, ardından sUser + LAN Telnet uygula düğmesine basın.\n3. Tamamlandı mesajı gelene kadar kablo WAN/LAN portunda kalsın. Sonra 3. adıma geçin.',style='Card.TLabel',wraplength=960).grid(row=3,column=0,columnspan=4,sticky='w',pady=(0,10))
         self.apply_button=ttk.Button(account,text='sUser + LAN Telnet uygula',style='Accent.TButton',command=self.apply)
         self.apply_button.grid(row=4,column=0,columnspan=2,sticky='w')
         ttk.Button(account,text='Parolayı kopyala',command=self.copy_password).grid(row=4,column=3,sticky='e')
 
         lan=self.card(setup,'3  WAN’ı kapat, LAN’dan doğrula',2)
-        ttk.Label(lan,text='Önce WAN servislerini durdurun. Ardından kabloyu LAN’a taşıyıp LAN kontrolüne basın.\nLAN kontrolü seçili Ethernet’i 192.168.1.2 yapar ve 192.168.1.1:2323 üzerinde uid=0 doğrular.',style='Card.TLabel').grid(row=1,column=0,columnspan=4,sticky='w',pady=(0,10))
+        ttk.Label(lan,text='1. Kablo hâlâ WAN/LAN portundayken WAN servislerini durdur düğmesine basın.\n2. İşlem bitince kabloyu modemin LAN1, LAN2 veya LAN3 portuna taşıyın.\n3. LAN root bağlantısını doğrula düğmesine basın. PC adresi otomatik ayarlanır.\n4. Doğrulandı mesajı gelince Telnet hazırdır. Adres: 192.168.1.1 · Port: 2323\n   Kullanıcı: sUser · Parola: 2. adımda sakladığınız parola.',style='Card.TLabel',wraplength=960).grid(row=1,column=0,columnspan=4,sticky='w',pady=(0,10))
         self.stop_button=ttk.Button(lan,text='WAN servislerini durdur',command=self.stop)
         self.stop_button.grid(row=2,column=0,sticky='w')
         self.lan_button=ttk.Button(lan,text='LAN root bağlantısını doğrula',command=self.lan_check)
@@ -166,7 +167,8 @@ class Application:
             messagebox.showinfo('Önizleme','Bu pencerede ağ ve modem işlemleri kapalıdır.');return
         if self.busy:
             return
-        self.busy=True;self.progress.start(12)
+        self.busy=True
+        self.update_progress()
         def worker():
             try:self.events.put(('done',done,task()))
             except Exception as error:self.events.put(('error',str(error)))
@@ -177,10 +179,18 @@ class Application:
         if self.preview:
             self.adapter_items=[dict(Name='Ethernet',ifIndex=6,MacAddress='00-00-00-00-00-00',Status='Up')]
             self.combo.configure(values=['Ethernet — önizleme']);self.combo.current(0);return
+        previous = self.combo.current()
+        selected = self.adapter_items[previous] if 0 <= previous < len(self.adapter_items) else None
+        if self.manager.servers is not None:
+            selected = self.manager.adapter
         def done(items):
             self.adapter_items=items
             self.combo.configure(values=[f"{i['Name']}  ·  {i['MacAddress']}  ·  {i['Status']}" for i in items])
-            self.adapter_choice.set('Ethernet adaptörünü açıkça seçin')
+            for index, item in enumerate(items):
+                if selected and item['MacAddress'] == selected['MacAddress']:
+                    self.combo.current(index)
+                    return
+            self.adapter_choice.set('Ethernet adaptörünü açıkça seçin' if items else 'Fiziksel Ethernet adaptörü bulunamadı')
         self.run(windows_net.adapters,done)
 
     def start(self):
@@ -231,6 +241,18 @@ class Application:
     def elevate(self):
         if windows_net.relaunch_admin(['--data-dir',str(self.data_dir)]):self.root.destroy()
 
+    def update_progress(self):
+        engine = self.manager.engine
+        waiting = bool(engine and not engine.device and
+                       self.manager.status != 'Hazırlık tamamlanamadı')
+        running = self.busy or waiting
+        if running and not self.progress_running:
+            self.progress.start(12)
+        elif not running and self.progress_running:
+            self.progress.stop()
+            self.progress.configure(value=0)
+        self.progress_running = running
+
     def tick(self):
         try:
             while True:
@@ -238,11 +260,12 @@ class Application:
                 if event[0]=='log':
                     self.log_text.configure(state='normal');self.log_text.insert('end',datetime.now().strftime('%H:%M:%S')+'  '+event[1]+'\n');self.log_text.see('end');self.log_text.configure(state='disabled')
                 elif event[0]=='done':
-                    self.busy=False;self.progress.stop()
+                    self.busy=False
                     if event[1]:event[1](event[2])
                 elif event[0]=='error':
-                    self.busy=False;self.progress.stop();self.manager.log(event[1]);messagebox.showerror('İşlem tamamlanamadı',event[1])
+                    self.busy=False;self.manager.log(event[1]);messagebox.showerror('İşlem tamamlanamadı',event[1])
         except queue.Empty:pass
+        self.update_progress()
         self.state_text.set(self.manager.status)
         if self.manager.engine and self.manager.engine.device:
             d=self.manager.engine.device;self.device_text.set(f"{d['model']}  ·  {d['serial']}  ·  {d['firmware']}")
@@ -255,7 +278,7 @@ class Application:
         if self.busy:
             messagebox.showinfo('İşlem sürüyor','Mevcut işlem ve WAN kapatma doğrulaması tamamlanana kadar bekleyin.');return
         if self.manager.engine or self.manager.original_network:
-            self.run(lambda:self.manager.stop(),lambda _:self.root.destroy());return
+            self.run(lambda:self.manager.stop(restore_network=False),lambda _:self.root.destroy());return
         self.root.destroy()
 
 def main():

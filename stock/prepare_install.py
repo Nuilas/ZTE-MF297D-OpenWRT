@@ -62,11 +62,11 @@ def env_writer_source(mac_prefix):
  if code.count('owner_identity();')!=1:raise ValueError('Owner binding injection failed')
  return code
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--router',default='192.168.1.1');p.add_argument('--nand',type=Path,required=True);p.add_argument('--ram',type=Path,required=True);p.add_argument('--profile',type=Path,required=True);p.add_argument('--kexec',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--cc',default='aarch64-linux-gnu-gcc');a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--router',default='192.168.1.1');p.add_argument('--nand',type=Path,required=True);p.add_argument('--ram',type=Path,required=True);p.add_argument('--profile',type=Path,required=True);p.add_argument('--kexec',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--cc',default='aarch64-linux-gnu-gcc');p.add_argument('--backup',action='store_true',help='Also save full stock MTD and UBI backups');a=p.parse_args()
  if not re.fullmatch(r'[A-Za-z0-9.:-]+',a.router):raise ValueError('Router address')
  out=a.out.resolve();repository=Path(__file__).resolve().parents[1]
  if out==repository or repository in out.parents:raise ValueError('Keep private owner backups OUTSIDE the source checkout')
- out.mkdir(mode=0o700,parents=True,exist_ok=False);back=out/'backups';back.mkdir(mode=0o700);d=Device(a.router)
+ out.mkdir(mode=0o700,parents=True,exist_ok=False);back=out/('backups' if a.backup else 'device-data');back.mkdir(mode=0o700);d=Device(a.router)
  try:
   args=d.read('cat /proc/cmdline')
   if b'mf297d.stock_bootstrap=1' not in args or b'root=/dev/ram0' not in args or b'ubi.mtd=' in args:raise ValueError('Start from the matching read-only STOCK RAM bootstrap, not installed NAND')
@@ -74,10 +74,16 @@ def main():
   flags=d.read('for p in /sys/class/mtd/mtd[0-9]*/flags; do echo "$p $(cat "$p")"; done').decode();vals={int(i):int(v,0) for i,v in re.findall(r'/mtd(\d+)/flags\s+(0x[0-9a-f]+|\d+)',flags)}
   if len(vals)!=25 or any(v&0x400 for v in vals.values()):raise ValueError('All 25 physical partitions must be read-only before preparation')
   if d.read('cat /sys/class/mtd/mtd21/size').strip()!=b'60817408':raise ValueError('Stock UBI extent mismatch')
-  print('Reading and verifying all 25 physical MTD data areas; keep power connected.',flush=True)
+  print('Checking device identity and flash layout.',flush=True)
   backups={}
-  for i in range(25):
-   size=int(d.read(f'cat /sys/class/mtd/mtd{i}/size'));backups[str(i)]=d.backup(f'/dev/mtd{i}ro',back/f'mtd{i:02}.bin',size);print(f'MTD{i}: backup + double SHA256 verified',flush=True)
+  for i in range(25 if a.backup else 21):
+   source=f'/dev/mtd{i}ro'
+   size=int(d.read(f'cat /sys/class/mtd/mtd{i}/size'))
+   if a.backup or i in (10,11,16):
+    backups[str(i)]=d.backup(source,back/f'mtd{i:02}.bin',size)
+   else:
+    backups[str(i)]={'bytes':size,'sha256':d.read('sha256sum '+source).decode().split()[0]}
+   print(f'MTD{i}: checked',flush=True)
   if any(backups[str(i)]['sha256']!=BOOTLOADER_SHA for i in [11,12]):raise ValueError('Unsupported bootloader; no plan generated')
   # Attachment is read-only because ALL 25 MTDs were checked read-only above.
   if b'ubi0' not in d.read('ls /sys/class/ubi'):d.read('ubiattach /dev/ubi_ctrl -m 21 -d 0')
@@ -85,7 +91,9 @@ def main():
   vols={}
   for i,name in [(0,'kernel'),(1,'wifi_fw'),(2,'bt_fw'),(3,'ubi_rootfs')]:
    if d.read(f'cat /sys/class/ubi/ubi0_{i}/name').decode().strip()!=name:raise ValueError('Original stock volume layout required')
-   size=int(d.read(f'cat /sys/class/ubi/ubi0_{i}/data_bytes'));v=d.backup(f'/dev/ubi0_{i}',back/f'ubi{i}-{name}.bin',size);v['lebs']=int(d.read(f'cat /sys/class/ubi/ubi0_{i}/reserved_ebs'));vols[str(i)]=v
+   size=int(d.read(f'cat /sys/class/ubi/ubi0_{i}/data_bytes'))
+   v=d.backup(f'/dev/ubi0_{i}',back/f'ubi{i}-{name}.bin',size) if a.backup else {'bytes':size,'sha256':d.read(f'sha256sum /dev/ubi0_{i}').decode().split()[0]}
+   v['lebs']=int(d.read(f'cat /sys/class/ubi/ubi0_{i}/reserved_ebs'));vols[str(i)]=v
   if int(d.read('cat /sys/class/ubi/ubi0/volumes_count'))!=4:raise ValueError('Only untouched four-volume stock UBI is accepted')
   available=int(d.read('cat /sys/class/ubi/ubi0/avail_eraseblocks'));reserved=int(d.read('cat /sys/class/ubi/ubi0/reserved_for_bad'))
   macs=d.read('/usr/sbin/mf297d-factory-data macs /dev/mtd16ro').decode();macs=dict(re.findall(r'(?m)^(lan|wan)=([0-9a-f:]{17})$',macs))
@@ -121,7 +129,7 @@ def main():
  empty=out/'empty-overlay';(empty/'upper').mkdir(parents=True);(empty/'work').mkdir();(empty/'.fs_state').symlink_to('2')
  subprocess.run(['mkfs.ubifs','-m','2048','-e','126976','-c','2048','-j','380928','-l','2','-x','zlib','-F','-U','-r',str(empty),'-o',str(out/'overlay.ubifs')],check=True)
  (out/'kexec').write_bytes(a.kexec.read_bytes())
- plan={'format':'MF297D-B18-FIRST-INSTALL-1','router':a.router,'owner_token':token,'prefix':{str(i):backups[str(i)]['sha256'] for i in range(21)},'env_before':sha(raw),'env_after':sha(new+raw[262144:]),'stock_volumes':vols,'recovery_lebs':needed,'kernel_lebs':(len(kernel)+126975)//126976+1,'rootfs_lebs':(len(parts['rootfs.bin'])+126975)//126976+1,'physical_reset_proof_required':True,'backup_format':'MTD data-only, ECC-corrected; NOT raw page+OOB','first_install_live_tested':False}
+ plan={'format':'MF297D-B18-FIRST-INSTALL-1','router':a.router,'owner_token':token,'prefix':{str(i):backups[str(i)]['sha256'] for i in range(21)},'env_before':sha(raw),'env_after':sha(new+raw[262144:]),'stock_volumes':vols,'recovery_lebs':needed,'kernel_lebs':(len(kernel)+126975)//126976+1,'rootfs_lebs':(len(parts['rootfs.bin'])+126975)//126976+1,'physical_reset_proof_required':True,'full_backup_saved':a.backup,'backup_format':'MTD data-only, ECC-corrected' if a.backup else 'Device installation inputs only','first_install_live_tested':False}
  for n,envsha in [('prefix.before.sha256',plan['env_before']),('prefix.after.sha256',plan['env_after'])]:
   (out/n).write_bytes(''.join((envsha if i==10 else plan['prefix'][str(i)])+f'  /dev/mtd{i}ro\n' for i in range(21)).encode())
  (out/'owner-plan.private.json').write_text(json.dumps(plan,indent=2)+'\n')
@@ -132,5 +140,5 @@ def main():
   (out/n).write_bytes(text.encode())
  files=['kernel.bin','rootfs.bin','recovery.itb','overlay.ubifs','env-helper','erase-tail','kexec','install_phase_a.sh','install_phase_b.sh']
  (out/'SHA256SUMS').write_bytes(''.join(sha((out/n).read_bytes())+'  '+n+'\n' for n in files).encode())
- print('Prepared: '+str(out)+'\nBackups verified. No flash writes performed. Physical RESET proof is mandatory between phase A and B.')
+ print('Prepared: '+str(out)+'\nDevice checks complete. Full stock backup is optional (--backup). No flash writes performed. Physical RESET proof is mandatory between phase A and B.')
 if __name__=='__main__':main()

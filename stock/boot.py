@@ -39,10 +39,10 @@ def upload_small(c,p,remote):
  if rc==0:
   if has_hash(text,digest(p)):return
   raise ValueError('Modemde farkli gecici dosya zaten var; once normal reboot yap: '+remote)
- run(c,'set -C; : > '+remote+'.b64')
+ run(c,'(set -C; : > '+remote+'.b64)')
  encoded=base64.b64encode(p.read_bytes()).decode()
  for i in range(0,len(encoded),256):run(c,"printf '%s' '"+encoded[i:i+256]+"' >> "+remote+'.b64')
- run(c,'set -C; base64 -d '+remote+'.b64 > '+remote+'; chmod 700 '+remote)
+ run(c,'(set -C; base64 -d '+remote+'.b64 > '+remote+') && chmod 700 '+remote)
  if not has_hash(run(c,'sha256sum '+remote),digest(p)):raise ValueError('Yardimci dosya hash hatasi')
 def transfer(c,listener,key,p,remote):
  text,rc=c.command('sha256sum '+remote+' 2>/dev/null')
@@ -89,14 +89,14 @@ def quiesce(c):
  text=run(c,'for p in /sys/bus/usb/devices/[0-9]*-*/idVendor; do test ! -f "$p" || printf "%s %s\\n" "$p" "$(cat "$p")"; done; true')
  vendors=re.findall(r'(?m)^(/sys/bus/usb/devices/[^/]+/idVendor) ([0-9a-f]{4})\r?$',text)
  if any(p!='/sys/bus/usb/devices/2-1/idVendor' or v!='19d2' for p,v in vendors):raise ValueError('Harici USB aygitini cikar')
- run(c,'if test -L '+path+'/driver; then printf 8a00000.dwc3 > /sys/bus/platform/drivers/dwc3/unbind; fi',60)
+ run(c,'if test -L '+path+'/driver; then printf 8a00000.dwc3 >| /sys/bus/platform/drivers/dwc3/unbind; fi',60)
  ids={2:'q6v5_wcss_userpd2',1:'q6v5_wcss_userpd1',0:'qcom_q6v5_wcss@CD00000'}
  for i,name in ids.items():
   if name not in run(c,f'readlink -f /sys/class/remoteproc/remoteproc{i}/device/of_node'):raise ValueError('Wi-Fi yardimci islemci kimligi')
  for n in ['ath0','ath1','wifi0','wifi1']:run(c,'ifconfig '+n+' down',25)
  for i in ids:
   p=f'/sys/class/remoteproc/remoteproc{i}/state';text=run(c,'cat '+p)
-  if re.search(r'(?m)^running\r?$',text):run(c,'printf stop > '+p,30)
+  if re.search(r'(?m)^running\r?$',text):run(c,'printf stop >| '+p,30)
   if not re.search(r'(?m)^offline\r?$',run(c,'cat '+p)):raise ValueError('Wi-Fi yardimci islemci durmadi')
  text=run(c,'ubus call system watchdog');rows=re.findall(r'(?ms)^\{.*?^\}',text)
  if len(rows)!=1 or json.loads(rows[0]).get('status')!='running':raise ValueError('Watchdog korumasi dogrulanamadi')

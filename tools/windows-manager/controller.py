@@ -77,7 +77,7 @@ class Manager:
         if not windows_net.is_admin():
             raise PermissionError('Yönetici olarak açın')
         # These checks do not change the NIC; fail before saving/changing anything.
-        for port in (80, 443):
+        for port in (80, 443, 8015):
             probe = socket.socket()
             try:
                 probe.bind(('0.0.0.0', port))
@@ -104,9 +104,9 @@ class Manager:
         try:
             windows_net.set_ipv4(adapter, '192.168.50.1')
             self.rules = windows_net.FirewallRules()
-            self.rules.add(adapter, '192.168.50.1', '192.168.50.2', tcp=(80,443), udp=(53,67,123))
+            self.rules.add(adapter, '192.168.50.1', '192.168.50.2', tcp=(80,443,8015), udp=(53,67,123))
             self.engine = CwmpEngine(logger=self.log)
-            self.servers = CwmpServers(self.engine, '192.168.50.1', self.data_dir / 'certificates')
+            self.servers = CwmpServers(self.engine, '192.168.50.1', self.data_dir / 'certificates', extra_http_ports=(8015,))
             self.servers.start()
             self.network = EthernetServices(adapter['Name'], adapter['MacAddress'], logger=self.log)
             self.network.start()
@@ -246,8 +246,9 @@ class Manager:
             self.cleanup_file.unlink(missing_ok=True)
         self.stopping.set()
         self._close_services()
-        if restore_network and self.original_network:
-            windows_net.restore(self.original_network)
+        if self.original_network:
+            if restore_network:
+                windows_net.restore(self.original_network)
             (self.data_dir / 'original-network.json').unlink(missing_ok=True)
             self.original_network = None
         self.ready = False

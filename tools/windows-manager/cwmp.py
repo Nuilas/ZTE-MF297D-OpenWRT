@@ -330,14 +330,17 @@ def make_certificate(directory, host, domain='acs.superonline.net'):
     return certificate, private
 
 class CwmpServers:
-    def __init__(self, engine, host, directory, http_port=80, https_port=443):
+    def __init__(self, engine, host, directory, http_port=80, https_port=443, extra_http_ports=()):
         self.engine, self.host, self.directory = engine, host, directory
         self.http_port, self.https_port = http_port, https_port
+        self.extra_http_ports = tuple(extra_http_ports)
         self.servers = []
 
     def start(self):
         try:
-            for port, secure in [(self.http_port, False), (self.https_port, True)]:
+            listeners = [(self.http_port, False), (self.https_port, True)]
+            listeners.extend((port, False) for port in self.extra_http_ports)
+            for port, secure in listeners:
                 if port is None:
                     continue
                 server = ThreadingHTTPServer((self.host, port), CwmpHandler)

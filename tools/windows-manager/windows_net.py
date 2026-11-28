@@ -3,6 +3,8 @@ import ctypes
 import json
 import os
 import re
+import socket
+import time
 import subprocess
 import sys
 import uuid
@@ -55,6 +57,27 @@ def set_ipv4(adapter, address):
         creationflags=CREATE_NO_WINDOW, timeout=25)
     if result.returncode:
         raise RuntimeError('Ethernet IPv4 ayarı uygulanamadı')
+    wait_ipv4_ready(address)
+
+
+def wait_ipv4_ready(address, timeout=20):
+    """Wait for Windows to make a newly assigned address bindable."""
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+                probe.bind((address, 0))
+            return
+        except OSError as error:
+            if error.winerror != 10049:
+                raise
+            if time.monotonic() >= deadline:
+                raise RuntimeError(
+                    'Windows Ethernet IP adresini kullanima hazirlayamadi: '
+                    + address + '. Kablo baglantisini ve IP cakismasini kontrol edin.'
+                ) from error
+            time.sleep(0.25)
+
 
 def restore(snapshot_data):
     if not snapshot_data:

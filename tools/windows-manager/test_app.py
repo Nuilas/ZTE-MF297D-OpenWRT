@@ -61,6 +61,24 @@ class CwmpTests(TemporaryTest):
         for name in ('Download','FactoryReset','Reboot','ExecuteCommand'):
             with self.assertRaises(ValueError):self.engine.submit(name,{})
 
+    def test_additional_http_listener_accepts_observed_acs_path(self):
+        servers = CwmpServers(self.engine, '127.0.0.1', self.temp.name,
+                              http_port=0, https_port=None, extra_http_ports=(0,))
+        servers.start()
+        try:
+            self.assertEqual(len(servers.servers), 2)
+            port = servers.servers[1].server_address[1]
+            conn = http.client.HTTPConnection('127.0.0.1', port, timeout=3)
+            body = soap(self.engine, 'Inform', '<DeviceId><Manufacturer>ZTE</Manufacturer><ProductClass>MF297D</ProductClass><SerialNumber>TEST-DEVICE</SerialNumber></DeviceId>')
+            conn.request('POST', '/cwmpWeb/WGCPEMgt', body,
+                         {'Content-Type': 'text/xml'})
+            response = conn.getresponse()
+            self.assertEqual(response.status, 200)
+            self.assertEqual(method(response.read()), 'InformResponse')
+            conn.close()
+        finally:
+            servers.stop()
+
     def test_http_upload_is_token_scoped_and_exact(self):
         servers=CwmpServers(self.engine,'127.0.0.1',self.temp.name,http_port=0,https_port=None)
         servers.start();port=servers.servers[0].server_address[1]

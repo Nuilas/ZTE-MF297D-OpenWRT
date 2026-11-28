@@ -59,6 +59,12 @@ class EthernetServices:
         return interface
 
     def start(self):
+        # Register decoders before libpcap chooses the Ethernet packet class.
+        # Importing these in the callback is too late for an opened socket.
+        from scapy.layers.l2 import Ether, Dot1Q
+        from scapy.layers.inet import IP, UDP
+        from scapy.layers.dhcp import BOOTP, DHCP
+        from scapy.layers.dns import DNS
         from scapy.sendrecv import AsyncSniffer
         self.interface = self.find_interface(self.adapter_name, self.adapter_mac)
         self.stop_event.clear()
