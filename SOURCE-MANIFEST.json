@@ -502,8 +502,8 @@
       "sha256": "c4230c9e34be602a27703a8acbb2ddcf56e65169e65878c5fe69623ff97b19c5"
     },
     "README.md": {
-      "bytes": 11118,
-      "sha256": "6f59c8b10cf8c734e118dac7551c56f6fb3314a0d06f511533f29031a3bd9e6b"
+      "bytes": 10417,
+      "sha256": "737264ce566f3d412be9dc6c3646d82cfbea54d2b6fa651d964f08d72896ee5c"
     },
     "reference/env-writer/README.md": {
       "bytes": 961,
@@ -682,8 +682,8 @@
       "sha256": "beea121e274da4e97f7deaca3566adfe14bf742ff671d402d9600b0353f53dd9"
     },
     "stock/README.md": {
-      "bytes": 6988,
-      "sha256": "b36670906b9ec7c6e6610f57f9c3989c12f182eba8dcda92ff173a93d84648ea"
+      "bytes": 6287,
+      "sha256": "d090eaa921f85e475045812280fca344de87ec3b833f6b00764f837aca2301ec"
     },
     "stock/telnet_client.py": {
       "bytes": 3953,

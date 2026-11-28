@@ -3,36 +3,36 @@
 ## Stok MF297D B18: ilk kurulum
 
 **Tek paket: [MF297D-Ilk-Kurulum.zip](https://github.com/ozgunokan/ZTE-MF297D-OpenWRT/releases/tag/mf297d-2026.11.28-install-kit).**
-ZIP iÃ§inde yÃ¶netici 1.0.5, dÃ¼zeltilmiÅŸ stok RAM yÃ¼kleyicisi, kernel, RAM dosya sistemi,
-NAND imajÄ±, kexec ve kurulum araÃ§larÄ± hazÄ±rdÄ±r. Dosya derlemeniz veya ayrÄ± ayrÄ±
-imaj seÃ§meniz gerekmez. Tam stok yedeÄŸi varsayÄ±lan olarak alÄ±nmaz.
+ZIP içinde yönetici 1.0.5, düzeltilmiş stok RAM yükleyicisi, kernel, RAM dosya sistemi,
+NAND imajı, kexec ve kurulum araçları hazırdır. Dosya derlemeniz veya ayrı ayrı
+imaj seçmeniz gerekmez. Tam stok yedeği varsayılan olarak alınmaz.
 
-Bu paket **MF297D / Turkcell B18** iÃ§indir. Yeni birleÅŸik paketin Ã§evrimdÄ±ÅŸÄ± testleri
-yapÄ±ldÄ±; stoktan NAND'a baÅŸtan sona canlÄ± kurulum testi henÃ¼z yapÄ±lmadÄ±.
-NAND yazÄ±lÄ±rken gÃ¼cÃ¼ kesmeyin. RESET kurtarmasÄ± kurulup doÄŸrulanmadan stok sistem silinmez.
+Bu paket **MF297D / Turkcell B18** içindir. Yeni birleşik paketin çevrimdışı testleri
+yapıldı; stoktan NAND'a baştan sona canlı kurulum testi henüz yapılmadı.
+NAND yazılırken gücü kesmeyin. RESET kurtarması kurulup doğrulanmadan stok sistem silinmez.
 
-### 1. Windows: Telnet'i aÃ§
+### 1. Windows: Telnet'i aç
 
-1. ZIP'i `C:\MF297D` iÃ§ine Ã§Ä±kar. Ä°Ã§indeki `MF297D-Ilk-Kurulum` klasÃ¶rÃ¼nÃ¼ aÃ§.
-2. `MF297D-Yerel-Yonetici.exe` dosyasÄ±nÄ± yÃ¶netici olarak Ã§alÄ±ÅŸtÄ±r.
-3. Modemin web panelinde Ã§alÄ±ÅŸma modunu **Kablo GeniÅŸbant** yap.
-4. WAN baÄŸlantÄ±sÄ±nÄ± **Statik IP** seÃ§: IP `192.168.50.2`, maske `255.255.255.0`,
-   aÄŸ geÃ§idi ve iki DNS alanÄ± `192.168.50.1`. **Uygula** ile kaydet.
+1. ZIP'i `C:\MF297D` içine çıkar. İçindeki `MF297D-Ilk-Kurulum` klasörünü aç.
+2. `MF297D-Yerel-Yonetici.exe` dosyasını yönetici olarak çalıştır.
+3. Modemin web panelinde çalışma modunu **Kablo Genişbant** yap.
+4. WAN bağlantısını **Statik IP** seç: IP `192.168.50.2`, maske `255.255.255.0`,
+   ağ geçidi ve iki DNS alanı `192.168.50.1`. **Uygula** ile kaydet.
 5. PC'nin kablosunu modemin **WAN/LAN** portuna tak. Uygulamada fiziksel Ethernet
-   kartÄ±nÄ± seÃ§ip **WAN servislerini baÅŸlat** dÃ¼ÄŸmesine bas. Modemi yeniden baÅŸlat.
-6. Altta modem bilgisi gÃ¶rÃ¼nÃ¼nce parolayÄ± **ParolayÄ± kopyala** ile sakla;
-   **sUser + LAN Telnet uygula** dÃ¼ÄŸmesine bas. TamamlanmasÄ±nÄ± bekle.
-7. **WAN servislerini durdur** dÃ¼ÄŸmesine bas, kabloyu modemin **LAN1/LAN2/LAN3**
-   portuna taÅŸÄ± ve uygulamadaki **LAN kontrolÃ¼** dÃ¼ÄŸmesiyle doÄŸrula.
+   kartını seçip **WAN servislerini başlat** düğmesine bas. Modemi yeniden başlat.
+6. Altta modem bilgisi görününce parolayı **Parolayı kopyala** ile sakla;
+   **sUser + LAN Telnet uygula** düğmesine bas. Tamamlanmasını bekle.
+7. **WAN servislerini durdur** düğmesine bas, kabloyu modemin **LAN1/LAN2/LAN3**
+   portuna taşı ve uygulamadaki **LAN kontrolü** düğmesiyle doğrula.
 
 PC Ethernet adresi RAM/kurulum boyunca `192.168.1.2`, maske `255.255.255.0`
-olmalÄ±; Ethernet aÄŸ geÃ§idi ve DNS boÅŸ kalsÄ±n. Modem `192.168.1.1`.
-YÃ¶netici 1.0.5 pencere kapanÄ±rken eski Ethernet ayarÄ±nÄ± geri yÃ¼klemez.
-Telnet zaten aÃ§Ä±ksa doÄŸrudan ikinci adÄ±ma geÃ§ebilirsin.
+olmalı; Ethernet ağ geçidi ve DNS boş kalsın. Modem `192.168.1.1`.
+Yönetici 1.0.5 pencere kapanırken eski Ethernet ayarını geri yüklemez.
+Telnet zaten açıksa doğrudan ikinci adıma geçebilirsin.
 
-### 2. Windows: stoktan RAM OpenWrt'ye geÃ§
+### 2. Windows: stoktan RAM OpenWrt'ye geç
 
-PowerShell'i aÃ§. AÅŸaÄŸÄ±daki komutlarÄ± **PC Windows'ta**, sÄ±rasÄ±yla Ã§alÄ±ÅŸtÄ±r:
+PowerShell'i aç. Aşağıdaki komutları **PC Windows'ta**, sırasıyla çalıştır:
 
 ```powershell
 cd C:\MF297D\MF297D-Ilk-Kurulum\stock-ram
@@ -40,21 +40,21 @@ cd C:\MF297D\MF297D-Ilk-Kurulum\stock-ram
 .\MF297D-Stok-RAM.exe --boot
 ```
 
-SorulduÄŸunda birinci adÄ±mda sakladÄ±ÄŸÄ±n sUser parolasÄ±nÄ± gir.
-Bu araÃ§ dosyalarÄ± Telnet Ã¼zerinden aktarÄ±r; **TFTP sunucusu ve stokta kexec kurmak
-gerekmez**. Ã–nce stok ARM32 yÃ¼kleyicisi RAM'deki ARM64 OpenWrt'yi aÃ§ar.
-NAND ve ENV bu adÄ±mda yazÄ±lmaz. AÃ§Ä±lmasÄ± iÃ§in yaklaÅŸÄ±k 90 saniye bekle.
+Sorulduğunda birinci adımda sakladığın sUser parolasını gir.
+Bu araç dosyaları Telnet üzerinden aktarır; **TFTP sunucusu ve stokta kexec kurmak
+gerekmez**. Önce stok ARM32 yükleyicisi RAM'deki ARM64 OpenWrt'yi açar.
+NAND ve ENV bu adımda yazılmaz. Açılması için yaklaşık 90 saniye bekle.
 
-### 3. PC Ubuntu: hazÄ±r paketi aÃ§ ve cihazÄ± hazÄ±rla
+### 3. PC Ubuntu: hazır paketi aç ve cihazı hazırla
 
-VMware Ubuntu veya WSL kullanabilirsin. VMware'de modemle konuÅŸan aÄŸ kartÄ±nÄ±
-**Bridged**, fiziksel Ethernet'e baÄŸlÄ± yap; Ubuntu'daki modem baÄŸlantÄ±sÄ±na
-`192.168.1.3/24` ver, aÄŸ geÃ§idi/DNS girme. Ä°nternet iÃ§in ayrÄ± NAT kartÄ± kullanÄ±labilir.
-VMware'in modem baÄŸlantÄ±sÄ±nda yalnÄ±z NAT kullanma. WSL'de Windows Ethernet
-`192.168.1.2/24` Ã¼zerinden modem adresine ulaÅŸÄ±labildiÄŸini kontrol et.
+VMware Ubuntu veya WSL kullanabilirsin. VMware'de modemle konuşan ağ kartını
+**Bridged**, fiziksel Ethernet'e bağlı yap; Ubuntu'daki modem bağlantısına
+`192.168.1.3/24` ver, ağ geçidi/DNS girme. İnternet için ayrı NAT kartı kullanılabilir.
+VMware'in modem bağlantısında yalnız NAT kullanma. WSL'de Windows Ethernet
+`192.168.1.2/24` üzerinden modem adresine ulaşılabildiğini kontrol et.
 
-AynÄ± ZIP'i Ubuntu'nun Ä°ndirilenler klasÃ¶rÃ¼ne koy. Åu komutlarÄ± **PC Ubuntu
-terminalinde** Ã§alÄ±ÅŸtÄ±r; modem Telnet terminalinde deÄŸil:
+Aynı ZIP'i Ubuntu'nun İndirilenler klasörüne koy. Şu komutları **PC Ubuntu
+terminalinde** çalıştır; modem Telnet terminalinde değil:
 
 ```sh
 sudo apt update
@@ -64,39 +64,39 @@ cd ~/MF297D-Ilk-Kurulum
 python3 stock/first_install.py prepare
 ```
 
-ZIP baÅŸka klasÃ¶rdeyse `unzip` satÄ±rÄ±ndaki yolu deÄŸiÅŸtir.
-Kurucu hazÄ±r dosyalarÄ± kendisi seÃ§er, SHA256 kontrolÃ¼nÃ¼ yapar ve cihazÄ±n MAC/ENV
-verisiyle kendi kurulumunu oluÅŸturur. Bu adÄ±m **flash yazmaz** ve tam stok yedeÄŸi
-indirmez. YalnÄ±z gerekli kÃ¼Ã§Ã¼k cihaza Ã¶zel girdiler `~/MF297D-ilk-kurulum`
-iÃ§inde tutulur. Bu klasÃ¶rÃ¼ baÅŸka cihazda kullanma ve paylaÅŸma.
-Ä°steÄŸe baÄŸlÄ± tam yedek iÃ§in aynÄ± komuta `--backup` eklenebilir.
+ZIP başka klasördeyse `unzip` satırındaki yolu değiştir.
+Kurucu hazır dosyaları kendisi seçer, SHA256 kontrolünü yapar ve cihazın MAC/ENV
+verisiyle kendi kurulumunu oluşturur. Bu adım **flash yazmaz** ve tam stok yedeği
+indirmez. Yalnız gerekli küçük cihaza özel girdiler `~/MF297D-ilk-kurulum`
+içinde tutulur. Bu klasörü başka cihazda kullanma ve paylaşma.
+İsteğe bağlı tam yedek için aynı komuta `--backup` eklenebilir.
 
-### 4. PC Ubuntu: RESET kurtarmasÄ±nÄ± kur
+### 4. PC Ubuntu: RESET kurtarmasını kur
 
 ```sh
 cd ~/MF297D-Ilk-Kurulum
 python3 stock/first_install.py recovery
 ```
 
-**Bu adÄ±m kurtarma hacmini ve aÃ§Ä±lÄ±ÅŸ ENV'sini yazar.** Stok iÅŸletim sistemi henÃ¼z
-silinmez. AraÃ§ dosyalarÄ± SSH Ã¼zerinden kendisi aktarÄ±r; SCP/TFTP gerekmez.
-Ä°ÅŸlem sonunda modem yeniden baÅŸlar. YaklaÅŸÄ±k 90 saniye bekle.
-Hata gÃ¶rÃ¼rsen sonraki adÄ±ma geÃ§me; hata Ã§Ä±ktÄ±sÄ±nÄ± sakla.
+**Bu adım kurtarma hacmini ve açılış ENV'sini yazar.** Stok işletim sistemi henüz
+silinmez. Araç dosyaları SSH üzerinden kendisi aktarır; SCP/TFTP gerekmez.
+İşlem sonunda modem yeniden başlar. Yaklaşık 90 saniye bekle.
+Hata görürsen sonraki adıma geçme; hata çıktısını sakla.
 
-### 5. RESET ile kurtarmanÄ±n aÃ§Ä±ldÄ±ÄŸÄ±nÄ± doÄŸrula
+### 5. RESET ile kurtarmanın açıldığını doğrula
 
-1. Modemin fiÅŸini Ã§Ä±kar.
-2. **RESET'e basÄ±lÄ± tutarken** fiÅŸi tak.
-3. FiÅŸi taktÄ±ktan **7 saniye sonra RESET'i bÄ±rak**.
-4. YaklaÅŸÄ±k 90 saniye bekle. Kablo LAN'da kalsÄ±n.
-5. **PC Ubuntu** terminalinde Ã§alÄ±ÅŸtÄ±r:
+1. Modemin fişini çıkar.
+2. **RESET'e basılı tutarken** fişi tak.
+3. Fişi taktıktan **7 saniye sonra RESET'i bırak**.
+4. Yaklaşık 90 saniye bekle. Kablo LAN'da kalsın.
+5. **PC Ubuntu** terminalinde çalıştır:
 
 ```sh
 cd ~/MF297D-Ilk-Kurulum
 python3 stock/first_install.py verify-reset
 ```
 
-Bu komut fiziksel kurtarma aÃ§Ä±lÄ±ÅŸÄ±nÄ± doÄŸrular. BaÅŸarÄ±lÄ± olmadan NAND kurulumuna geÃ§ilmez.
+Bu komut fiziksel kurtarma açılışını doğrular. Başarılı olmadan NAND kurulumuna geçilmez.
 
 ### 6. PC Ubuntu: OpenWrt'yi NAND'a kur
 
@@ -105,25 +105,25 @@ cd ~/MF297D-Ilk-Kurulum
 python3 stock/first_install.py nand
 ```
 
-**Bu adÄ±m stok OS hacimlerini kaldÄ±rÄ±p OpenWrt'yi yazar.** Ä°ÅŸlem boyunca gÃ¼Ã§ ve
-Ethernet baÄŸlantÄ±sÄ± kesilmemeli. Bootloader, ART/MAC, radyo firmware'leri ve
+**Bu adım stok OS hacimlerini kaldırıp OpenWrt'yi yazar.** İşlem boyunca güç ve
+Ethernet bağlantısı kesilmemeli. Bootloader, ART/MAC, radyo firmware'leri ve
 RESET kurtarma hacmi korunur. Stokla dual boot kurulmaz.
-Yeniden aÃ§Ä±ldÄ±ktan sonra <http://192.168.1.1> adresine girip root parolasÄ± belirle.
+Yeniden açıldıktan sonra <http://192.168.1.1> adresine girip root parolası belirle.
 
-Sonraki LuCI gÃ¼ncellemelerinde yalnÄ±z **`...-sysupgrade.bin`** kullanÄ±lÄ±r.
-Paketin `...-nand.bin` dosyasÄ± ilk kurucu iÃ§indir; LuCI'ye yÃ¼klenmez.
+Sonraki LuCI güncellemelerinde yalnız **`...-sysupgrade.bin`** kullanılır.
+Paketin `...-nand.bin` dosyası ilk kurucu içindir; LuCI'ye yüklenmez.
 
-### Bu pakette dÃ¼zeltilenler
+### Bu pakette düzeltilenler
 
-- YÃ¶netici 1.0.5: Ethernet adresinin hazÄ±r olmasÄ±nÄ± bekleme, NIC seÃ§imini koruma,
-  paket yakalama protokollerini Ã¶nceden yÃ¼kleme ve 8015 ACS desteÄŸi.
-- Uygulama iÃ§inde numaralÄ± yÃ¶nergeler; modem gelince bekleme animasyonunun durmasÄ±.
-- Pencere kapanÄ±rken Ethernet'i eski ayara dÃ¶ndÃ¼rmenin kaldÄ±rÄ±lmasÄ±.
-- Stok RAM aktarÄ±mÄ±nda `noclobber` ayarÄ±nÄ±n sonraki komutlara sÄ±zmasÄ±nÄ±n dÃ¼zeltilmesi;
-  USB/remoteproc sysfs yazÄ±mlarÄ±nda aÃ§Ä±k yÃ¶nlendirme.
-- BakÄ±m/RAM Ã§ekirdeklerinde `maxcpus=1 nr_cpus=1` aÃ§Ä±lÄ±ÅŸ ayarÄ±.
-- Tam stok yedeÄŸi zorunluluÄŸunun kaldÄ±rÄ±lmasÄ± ve hazÄ±r dosyalarÄ± seÃ§en kurulum komutlarÄ±.
+- Yönetici 1.0.5: Ethernet adresinin hazır olmasını bekleme, NIC seçimini koruma,
+  paket yakalama protokollerini önceden yükleme ve 8015 ACS desteği.
+- Uygulama içinde numaralı yönergeler; modem gelince bekleme animasyonunun durması.
+- Pencere kapanırken Ethernet'i eski ayara döndürmenin kaldırılması.
+- Stok RAM aktarımında `noclobber` ayarının sonraki komutlara sızmasının düzeltilmesi;
+  USB/remoteproc sysfs yazımlarında açık yönlendirme.
+- Bakım/RAM çekirdeklerinde `maxcpus=1 nr_cpus=1` açılış ayarı.
+- Tam stok yedeği zorunluluğunun kaldırılması ve hazır dosyaları seçen kurulum komutları.
 
-Bu ZIP'teki firmware, 20 KasÄ±m temel imajlarÄ±dÄ±r. Sonradan kaynaklara eklenen
-Xray/TSO/GRO performans yamalarÄ± iÃ§in gÃ¼ncel kaynaklardan yeniden derleme gerekir;
-kurulum araÃ§larÄ±nÄ±n gÃ¼ncellenmesi yeni firmware derlendiÄŸi anlamÄ±na gelmez.
+Bu ZIP'teki firmware, 20 Kasım temel imajlarıdır. Sonradan kaynaklara eklenen
+Xray/TSO/GRO performans yamaları için güncel kaynaklardan yeniden derleme gerekir;
+kurulum araçlarının güncellenmesi yeni firmware derlendiği anlamına gelmez.
