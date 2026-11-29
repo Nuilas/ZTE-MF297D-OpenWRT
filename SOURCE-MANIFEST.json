@@ -142,8 +142,8 @@
       "sha256": "414e51d446bcedad6df68912bc557ce3c7bd13a9f7b0c6bbab4432d389f4cdc7"
     },
     "nss/build.sh": {
-      "bytes": 1641,
-      "sha256": "c85786946eb520924ca1a95e44760a7410fe30ab58981fc6adfd9650c67562b9"
+      "bytes": 1697,
+      "sha256": "1c3386b100cf951ae5bc509b68fe36c0bb09b18435ec35cc9aa7bc32cfebedd9"
     },
     "nss/config/initramfs.config": {
       "bytes": 304575,
@@ -928,6 +928,10 @@
     "stock/tests/test_first_install_boot.py": {
       "bytes": 2033,
       "sha256": "919deada07f308c7c0e7d5b288a19e17d5106f3de2c929f9d0f9ab43147ab6b4"
+    },
+    "nss/tools/optimize-status.py": {
+      "bytes": 4508,
+      "sha256": "59fbb4e4801abc66499c56eae9ffcabd3efa49817e799cfd65aa9514bf3b0dca"
     }
   }
 }
