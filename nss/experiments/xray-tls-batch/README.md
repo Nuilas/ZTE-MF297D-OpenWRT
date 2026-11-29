@@ -48,7 +48,10 @@ cd ~/build-mf297d-nand
 XRAY_TLS_BATCH=1 sh ~/MF297D/nss/build.sh nand "$PWD"
 ```
 
-The builder checks the OpenWrt host Go paths and then your PATH. If your Go
+With no `GO_BINARY` override, `nss/build.sh` prepares the OpenWrt
+`golang1.27/host` dependency first. No separate system Go installation is needed.
+The builder checks versioned `staging_dir/hostpkg/lib/go-*/bin/go` paths and
+then your PATH, skipping compilers older than Go 1.27. If your Go
 installation is elsewhere, set `GO_BINARY` to that file.
 For a standalone staging/test run:
 

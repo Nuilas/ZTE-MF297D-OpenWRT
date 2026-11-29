@@ -11,6 +11,9 @@ jobs=${JOBS:-8}
 make -j"$jobs" tools/install
 make -j"$jobs" toolchain/install
 if [ "${XRAY_TLS_BATCH:-0}" = 1 ]; then
+ if [ -z "${GO_BINARY:-}" ]; then
+  make -j"$jobs" package/feeds/packages/golang1.27/host/compile
+ fi
  python3 "$integration/experiments/xray-tls-batch/build.py" --tree "$tree"
 fi
 python3 "$integration/tools/enable-sysupgrade.py" "$tree"

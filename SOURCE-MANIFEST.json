@@ -142,8 +142,8 @@
       "sha256": "414e51d446bcedad6df68912bc557ce3c7bd13a9f7b0c6bbab4432d389f4cdc7"
     },
     "nss/build.sh": {
-      "bytes": 1871,
-      "sha256": "c91958e15203c5c7e1fe82406412f1ebda645d9c5a7562f4671108c59ace7ff6"
+      "bytes": 1973,
+      "sha256": "ec283e51b7a5d03e3b96cd25ebff2f027ac613bae5e790a7d6c4ea021dfa27d7"
     },
     "nss/config/initramfs.config": {
       "bytes": 304575,
@@ -954,12 +954,12 @@
       "sha256": "32434745540fe1e2214fa448f1ae7ea5a2c64af16b86eff68838fcf901b8fa72"
     },
     "nss/experiments/xray-tls-batch/README.md": {
-      "bytes": 3512,
-      "sha256": "f66e64610e621a9d2530599d35cc2c277315962b73c6bc5af1ce8c1b45099236"
+      "bytes": 3727,
+      "sha256": "109b39ce1d73465d00a9fdc7a56c324845368e7acf9b5534f43e79d42205a35a"
     },
     "nss/experiments/xray-tls-batch/build.py": {
-      "bytes": 4833,
-      "sha256": "6b0f1615a5d55dd0677dfb7661dc9675b93505f7f8a9bd5b25b0aa9616b520fa"
+      "bytes": 5254,
+      "sha256": "6a43a549ddd6f2867e6f4c3e733a245d968f523e4f3e540a911487e6d40111ca"
     },
     "nss/experiments/xray-tls-batch/xray.patch": {
       "bytes": 9449,
@@ -976,6 +976,10 @@
     "nss/experiments/xray-tls-batch/LICENSE-xray": {
       "bytes": 16725,
       "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    "nss/experiments/xray-tls-batch/test_build.py": {
+      "bytes": 1682,
+      "sha256": "ae14d1308b93128210f5fcab2123d0ed9df2294825f95207513356a9ed5595e8"
     }
   }
 }

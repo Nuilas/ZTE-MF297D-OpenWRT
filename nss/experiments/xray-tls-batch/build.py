@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the opt-in Xray/uTLS batching experiment for an OpenWrt files overlay."""
-import argparse,hashlib,json,os,pathlib,shutil,subprocess,tarfile,urllib.request,zipfile
+import argparse,hashlib,json,os,pathlib,re,shutil,subprocess,tarfile,urllib.request,zipfile
 P=pathlib.Path(__file__).resolve().parent
 VERSION='26.11.9'
 UTLS='v1.8.3-0.20261108164504-a13c59ffe98b'
@@ -9,17 +9,27 @@ INPUTS={
  'utls.zip':('https://proxy.golang.org/github.com/refraction-networking/utls/@v/'+UTLS+'.zip','d0c332eec14903d8f9b13a4371a61e35e93ea121fa5a48878483eedc00be9c51'),
 }
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def find_go(tree,explicit,env):
+ choices=[explicit] if explicit else [str(p/'bin/go') for p in sorted((tree/'staging_dir/hostpkg/lib').glob('go-*'),reverse=True)]+[str(tree/'staging_dir/hostpkg/bin/go'),'go']
+ failures=[]
+ for item in choices:
+  executable=shutil.which(item)
+  if not executable:continue
+  try:
+   version=subprocess.check_output([executable,'version'],text=True,env=env,stderr=subprocess.STDOUT,timeout=15).strip()
+  except (OSError,subprocess.SubprocessError) as error:
+   failures.append(str(executable)+': '+str(error));continue
+  match=re.search(r'\bgo(\d+)\.(\d+)(?:\.|\s|$)',version)
+  if match and tuple(map(int,match.groups()))>=(1,27):return executable,version
+  failures.append(version)
+ detail='; '.join(failures) or 'No host Go executable found'
+ raise SystemExit('Go 1.27+ is required. '+detail+'. Run make package/feeds/packages/golang1.27/host/compile in the build tree, or set GO_BINARY explicitly.')
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--tree',type=pathlib.Path,required=True);p.add_argument('--go',default=os.environ.get('GO_BINARY'));p.add_argument('--race',action='store_true');a=p.parse_args()
  tree=a.tree.resolve();work=tree/'mf297d/xray-tls-batch';cache=work/'downloads';cache.mkdir(parents=True,exist_ok=True)
- choices=[a.go] if a.go else [str(tree/'staging_dir/hostpkg/lib/go-cross/bin/go'),str(tree/'staging_dir/hostpkg/bin/go'),'go']
- go=next((shutil.which(item) for item in choices if shutil.which(item)),None)
- if not go:raise SystemExit('Go 1.27+ is required. Set GO_BINARY to the OpenWrt host Go executable.')
  env=dict(os.environ,GOTOOLCHAIN='local',CGO_ENABLED='0')
  for key in ('GOOS','GOARCH','GOARM','GOARM64'):env.pop(key,None)
- version=subprocess.check_output([go,'version'],text=True,env=env).strip()
- numbers=version.split('go1.',1)[1].split()[0].split('.') if 'go1.' in version else ['0']
- if int(numbers[0])<27:raise SystemExit('Go 1.27+ is required; found '+version)
+ go,version=find_go(tree,a.go,env)
  for name,(url,expected) in INPUTS.items():
   target=cache/name
   if not target.exists():
