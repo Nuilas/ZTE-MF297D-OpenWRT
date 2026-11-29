@@ -113,6 +113,17 @@ Yeniden açıldıktan sonra <http://192.168.1.1> adresine girip root parolası b
 Sonraki LuCI güncellemelerinde yalnız **`...-sysupgrade.bin`** kullanılır.
 Paketin `...-nand.bin` dosyası ilk kurucu içindir; LuCI'ye yüklenmez.
 
+### İlk kurulumdan sonra sysupgrade hazır
+
+Bu paket normal NAND açılışını doğrudan **fit-v1** düzeninde kurar. Sysupgrade
+betikleri ve doğrulama programı firmware'in kendi rootfs'i içindedir. İlk kurulumdan
+sonra ek ENV geçişi veya destek dosyası yüklemesi gerekmez. LuCI'den yalnız
+`...-sysupgrade.bin` yükle; `...-nand.bin` ilk kurucuya aittir.
+
+Daha önce indirilen eski paketler otomatik olarak güncellenmez. Çalışan eski
+kurulum için [tek seferlik geçiş](https://github.com/ozgunokan/ZTE-MF297D-OpenWRT/blob/main/docs/SYSUPGRADE-BOOTSTRAP.md) uygulanır;
+bu belge yeni paketle ilk kurulum yapanlar için gerekli değildir.
+
 ### Bu pakette düzeltilenler
 
 - Yönetici 1.0.5: Ethernet adresinin hazır olmasını bekleme, NIC seçimini koruma,

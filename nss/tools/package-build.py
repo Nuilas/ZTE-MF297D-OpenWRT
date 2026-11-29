@@ -11,7 +11,9 @@ else:
  tools=Path(__file__).resolve().parents[2]/'tools'
  subprocess.run([sys.executable,str(tools/'build_fit.py'),'--image',str(k/'linux-6.18.60/arch/arm64/boot/Image'),'--dtb',str(k/'image-ipq5018-zte-mf297d.dtb'),'--out',str(kernel)],check=True)
  raw=(k/'root.squashfs').read_bytes();(o/'rootfs.bin').write_bytes(raw.ljust((len(raw)+4095)//4096*4096,b'\0'))
- m={'model':'zte,mf297d','kind':'MF297D-NAND-BUNDLE-1','kernel_version':'6.18.60','rootfs_alignment':4096,'sysupgrade_compatible':False,'generic_stock_factory_image':False,'files':{n:{'bytes':(o/n).stat().st_size,'sha256':hashlib.sha256((o/n).read_bytes()).hexdigest()} for n in ['kernel.bin','rootfs.bin']}}
+ for feature in ['usr/libexec/mf297d-upgrade-guard','lib/upgrade/mf297d.sh','etc/mf297d-sysupgrade-version']:
+  assert (t/'files'/feature).is_file(),'Build sysupgrade support before packaging: '+feature
+ m={'model':'zte,mf297d','kind':'MF297D-NAND-BUNDLE-1','kernel_version':'6.18.60','rootfs_alignment':4096,'sysupgrade_compatible':False,'sysupgrade_ready_after_first_install':True,'boot_schema':'fit-v1','generic_stock_factory_image':False,'files':{n:{'bytes':(o/n).stat().st_size,'sha256':hashlib.sha256((o/n).read_bytes()).hexdigest()} for n in ['kernel.bin','rootfs.bin']}}
  (o/'NAND-MANIFEST.json').write_text(json.dumps(m,indent=2))
  with tarfile.open(o/'openwrt-mf297d-nss-nand.bin','w',format=tarfile.USTAR_FORMAT) as archive:
   for n in ['kernel.bin','rootfs.bin','NAND-MANIFEST.json']:archive.add(o/n,arcname='mf297d-nand/'+n)

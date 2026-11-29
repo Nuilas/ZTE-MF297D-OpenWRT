@@ -83,19 +83,22 @@ def ram_variant(template,profile,mode,token):
  fit['/images/fdt-1']['data']=encode(dt,dt_old);fit['/images/kernel-1']['data']=lzma.compress(bytes(image),format=lzma.FORMAT_ALONE,preset=6)
  return fit_blob(fit,blob),bytes(image),fit['/images/fdt-1']['data'],args
 def bootcmd(kernel,recovery,native_args,recovery_args,original_bootcmd,original_bootargs,original_mtdids,original_mtdparts):
- # This command is only generated after stock loader/bootloader hashes match.
+ # Stock identity/layout checks precede generation. Recovery remains CRC-bound;
+ # the normal kernel uses FIT hashes so later sysupgrade images can boot.
  def safe(s):
   if any(c in s for c in ["'",'\n','\r','\0']):raise ValueError('Unsupported ENV quoting')
   return s
  for v in [native_args,recovery_args,original_bootargs,original_mtdids,original_mtdparts]:safe(v)
  if original_bootcmd.strip()!='bootipq':raise ValueError('Only original bootipq baseline is supported')
- def attempt(volume,payload,args,span):
+ def attempt(volume,payload,args,span,dynamic=False):
   length=hex(len(payload));word=int.from_bytes(struct.pack('>I',zlib.crc32(payload)),'little')
-  steps=['setenv mtdids nand0=nand0',"setenv mtdparts 'mtdparts=nand0:"+span+"@0x2cc0000(fs)'",'ubi part fs','ubi read 0x44000000 '+volume,'crc32 0x44000000 '+length+' 0x43000000',f'itest.l *0x43000000 == 0x{word:08x}',"setenv bootargs '"+safe(args)+"'"]
+  steps=['setenv mtdids nand0=nand0',"setenv mtdparts 'mtdparts=nand0:"+span+"@0x2cc0000(fs)'",'ubi part fs','ubi read 0x44000000 '+volume]
+  steps+=['setenv verify yes'] if dynamic else ['crc32 0x44000000 '+length+' 0x43000000',f'itest.l *0x43000000 == 0x{word:08x}']
+  steps+=["setenv bootargs '"+safe(args)+"'"]
   return ''.join('if '+x+'; then ' for x in steps)+'bootm 0x44000000#config@mp03.3; '+'fi; '*len(steps)
  recovery_args+=' mf297d.recovery_source=uboot'
  rec_button=attempt('owrt_recovery',recovery,recovery_args+' mf297d.recovery_button=1','0xd340000')+attempt('owrt_recovery',recovery,recovery_args+' mf297d.recovery_button=1','0x3a00000')
- normal=attempt('owrt_kernel',kernel,native_args,'0xd340000')
+ normal=attempt('owrt_kernel',kernel,native_args,'0xd340000',dynamic=True)
  fallback=attempt('owrt_recovery',recovery,recovery_args+' mf297d.recovery_button=0','0xd340000')+attempt('owrt_recovery',recovery,recovery_args+' mf297d.recovery_button=0','0x3a00000')
  restore="setenv mtdids '"+original_mtdids+"'; setenv mtdparts '"+original_mtdparts+"'; setenv bootargs '"+original_bootargs+"'; bootipq"
  return "sleep 2; if setexpr.l mf297d_button *0x01020004 '&' 1; then if itest.l ${mf297d_button} == 0; then "+rec_button+'fi; fi; '+normal+fallback+restore

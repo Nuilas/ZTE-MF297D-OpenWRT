@@ -17,7 +17,7 @@ def stock_defaults(bootloader):
  entries=bootloader[start:end].split(b'\0');values=dict(x.split(b'=',1) for x in entries)
  if values.get(b'bootcmd')!=b'bootipq' or len(values)!=14:raise ValueError('Unexpected compiled ENV defaults')
  return entries
-def environment(raw,newcmd,defaults=None):
+def environment(raw,newcmd,defaults=None,sysupgrade=False):
  if len(raw)!=524288 or raw[262144:]!=b'\xff'*262144:raise ValueError('Unsupported ENV geometry/redundant tail')
  old=raw[:262144]
  if raw==b'\xff'*524288:
@@ -30,10 +30,15 @@ def environment(raw,newcmd,defaults=None):
  if len(values)!=len(entries):raise ValueError('Duplicate ENV keys are not supported')
  if values.get(b'bootcmd')!=b'bootipq':raise ValueError('Only untouched stock bootipq ENV is accepted')
  target=[b'bootcmd='+newcmd.encode() if x.startswith(b'bootcmd=') else x for x in entries]
+ if sysupgrade:
+  from upgrade_boot import MAIN_BOOT,MARKER
+  if MAIN_BOOT not in newcmd:raise ValueError('First-install boot command must support FIT sysupgrade')
+  if MARKER in target:raise ValueError('Unexpected existing sysupgrade marker')
+  target.append(MARKER)
  data=b'\0'.join(target)+b'\0\0'
  if len(data)>262140:raise ValueError('ENV capacity exceeded')
  data=data.ljust(262140,b'\0');new=struct.pack('<I',zlib.crc32(data))+data
- return old,new,len(entries),values
+ return old,new,len(target),values
 class Device:
  def __init__(self,host):
   import paramiko
@@ -105,6 +110,7 @@ def main():
   if {m.name for m in members}!=expected or len(members)!=3 or any(not m.isfile() or m.size>64*1024*1024 for m in members):raise ValueError('NAND bundle members')
   parts={m.name.split('/')[-1]:tar.extractfile(m).read() for m in members}
  meta=json.loads(parts['NAND-MANIFEST.json'])
+ if meta.get('sysupgrade_ready_after_first_install') is not True:raise ValueError('Use the updated NAND bundle with first-install sysupgrade support')
  for n in ['kernel.bin','rootfs.bin']:
   if sha(parts[n])!=meta['files'][n]['sha256'] or len(parts[n])!=meta['files'][n]['bytes']:raise ValueError('NAND bundle checksum')
  if len(parts['rootfs.bin'])%4096:raise ValueError('Rootfs must be 4KiB aligned')
@@ -120,7 +126,7 @@ def main():
  nativeargs=fdt(fdt(kernel)['/images/fdt-1']['data'])['/chosen']['bootargs'].rstrip(b'\0').decode()
  raw=(back/'mtd10.bin').read_bytes();defaults=stock_defaults((back/'mtd11.bin').read_bytes());_,_,_,oldvals=environment(raw,'bootipq',defaults)
  cmd=bootcmd(kernel,rec,nativeargs,recargs,oldvals[b'bootcmd'].decode(),oldvals.get(b'bootargs',b'console=ttyMSM0,115200n8').decode(),oldvals.get(b'mtdids',b'').decode(),oldvals.get(b'mtdparts',b'').decode())
- before,new,count,_=environment(raw,cmd,defaults);(out/'owner_env.h').write_bytes(make_header(before,new,count,cmd).encode());(out/'ENV-target.private.bin').write_bytes(new+raw[262144:])
+ before,new,count,_=environment(raw,cmd,defaults,sysupgrade=True);(out/'owner_env.h').write_bytes(make_header(before,new,count,cmd).encode());(out/'ENV-target.private.bin').write_bytes(new+raw[262144:])
  code=env_writer_source((back/'mtd16.bin').read_bytes()[:16])
  if 'strcmp(uts.release,"6.18.55")' in code:raise ValueError('ENV writer adaptation failed')
  (out/'env_transition.c').write_bytes(code.encode());subprocess.run([a.cc,'-static','-Os','-s','-Wall','-Wextra','-Werror','-Wno-misleading-indentation',str(out/'env_transition.c'),'-o',str(out/'env-helper')],check=True)
