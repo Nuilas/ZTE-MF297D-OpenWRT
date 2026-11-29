@@ -10,9 +10,10 @@ INPUTS={
 }
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--tree',type=pathlib.Path,required=True);p.add_argument('--go',default=os.environ.get('GO_BINARY','go'));p.add_argument('--race',action='store_true');a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--tree',type=pathlib.Path,required=True);p.add_argument('--go',default=os.environ.get('GO_BINARY'));p.add_argument('--race',action='store_true');a=p.parse_args()
  tree=a.tree.resolve();work=tree/'mf297d/xray-tls-batch';cache=work/'downloads';cache.mkdir(parents=True,exist_ok=True)
- go=shutil.which(a.go)
+ choices=[a.go] if a.go else [str(tree/'staging_dir/hostpkg/lib/go-cross/bin/go'),str(tree/'staging_dir/hostpkg/bin/go'),'go']
+ go=next((shutil.which(item) for item in choices if shutil.which(item)),None)
  if not go:raise SystemExit('Go 1.27+ is required. Set GO_BINARY to the OpenWrt host Go executable.')
  env=dict(os.environ,GOTOOLCHAIN='local',CGO_ENABLED='0')
  for key in ('GOOS','GOARCH','GOARM','GOARM64'):env.pop(key,None)
@@ -32,7 +33,13 @@ def main():
   # Only this builder's resolved private source directory may be replaced.
   if source.exists():shutil.rmtree(source)
   source.mkdir()
-  with tarfile.open(cache/'xray.tar.gz') as t:t.extractall(source,filter='data')
+  with tarfile.open(cache/'xray.tar.gz') as t:
+   if hasattr(tarfile,'data_filter'):t.extractall(source,filter='data')
+   else:
+    for member in t.getmembers():
+     rel=pathlib.PurePosixPath(member.name)
+     if rel.is_absolute() or '..' in rel.parts or not (member.isfile() or member.isdir()):raise SystemExit('Invalid source archive entry')
+    t.extractall(source)
   utls=source/'utls';utls.mkdir()
   prefix='github.com/refraction-networking/utls@'+UTLS+'/'
   with zipfile.ZipFile(cache/'utls.zip') as z:

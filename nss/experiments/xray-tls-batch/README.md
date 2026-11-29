@@ -19,8 +19,11 @@ results. Small differences between runs and unrelated traffic remain possible.
 After installation as the main managed Xray service, two further tests measured
 96.23 and 109.27 Mbps. That run was not a matched baseline comparison; the
 temporary diagnostic process's 121–129 Mbps has not yet been reproduced by the
-main service or verified with the user's Ookla app. Treat this as a partial
-optimization under investigation, not a completed speed fix.
+main service's CLI. The user's subsequent Windows Ookla test reported
+**193.19 Mbps down / 50 Mbps up**, versus the earlier **126 / 56 Mbps** result
+with TTL 64 and Xray. This is a user-reported before/after result across
+different runs, not a simultaneous controlled benchmark. Treat this as a
+partial optimization under investigation, not a completed 500 Mbps speed fix.
 
 The patch batches complete buffered TLS application records only after Vision
 downlink command 1. It preserves initial framing and command 2 direct-copy,
@@ -33,7 +36,7 @@ KeyUpdate, no-wait reads, transition guards, writer ordering, flushes and errors
 
 ## Build into your existing Ubuntu/DivineWRT tree
 
-Keep your current `.config` and custom packages. You need Python 3.12+, patch,
+Keep your current `.config` and custom packages. You need Python 3.10+, patch,
 and Go 1.27+. Sources and dependencies are pinned, and the two source archives
 are checked with SHA256. Upstream Xray is MPL-2.0; uTLS retains its upstream
 BSD license. Both licenses remain in the extracted source trees.
@@ -42,11 +45,11 @@ BSD license. Both licenses remain in the extracted source trees.
 cd ~/MF297D
 git pull --ff-only
 cd ~/build-mf297d-nand
-GO_BINARY="$PWD/staging_dir/hostpkg/bin/go" XRAY_TLS_BATCH=1 \
-  sh ~/MF297D/nss/build.sh nand "$PWD"
+XRAY_TLS_BATCH=1 sh ~/MF297D/nss/build.sh nand "$PWD"
 ```
 
-If your build tree uses a different Go location, set `GO_BINARY` to that file.
+The builder checks the OpenWrt host Go paths and then your PATH. If your Go
+installation is elsewhere, set `GO_BINARY` to that file.
 For a standalone staging/test run:
 
 ```sh

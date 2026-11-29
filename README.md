@@ -21,7 +21,9 @@ Normal derleme özgün Xray kullanır; CPU sabitleme uygulanmaz.
 **Düz TCP Speedtest için 500 Mbps sorunu çözülmüş değildir.** 29 Kasım'da aynı
 sunucuyla, TTL 64 açık yapılan tekrarlı testlerde özgün Xray **79–88 Mbps**,
 TLS okuma/yazma blok birleştirme yaması **121–129 Mbps** verdi. Bunlar
-speedtest-go sonuçlarıdır; Windows Ookla uygulamasıyla doğrulama tamamlanmadı.
+speedtest-go sonuçlarıdır. Kullanıcının sonraki Windows Ookla testi **193,19 Mbps
+indirme / 50 Mbps yükleme** verdi; önceki sonuç **126 / 56 Mbps** idi. Farklı
+zamanlardaki bu kullanıcı ölçümü, kontrollü eşzamanlı karşılaştırma değildir.
 [İsteğe bağlı deneysel Xray yaması ve Ubuntu derleme komutları](nss/experiments/xray-tls-batch/README.md)
 ayrıdır; normal derlemeye kendiliğinden eklenmez. Yerel HTTPS hızını genel VPN
 hızı olarak değerlendirmeyin.
