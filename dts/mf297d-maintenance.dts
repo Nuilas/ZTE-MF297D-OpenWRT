@@ -291,7 +291,7 @@
 
 					ethernet-port@2 {
 						reg = <0x02>;
-						label = "lan3";
+						label = "lan1";
 						phy-handle = <0x0d>;
 					};
 
@@ -303,7 +303,7 @@
 
 					ethernet-port@4 {
 						reg = <0x04>;
-						label = "lan1";
+						label = "lan3";
 						phy-handle = <0x0f>;
 					};
 

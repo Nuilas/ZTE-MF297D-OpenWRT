@@ -221,3 +221,19 @@ JOBS=8 sh ~/MF297D/nss/build.sh nand "$PWD"
 Arayüze yükleyeceğin dosya `bin/mf297d/openwrt-mf297d-nss-sysupgrade.bin`.
 Derlemek modeme kendiliğinden yazmaz. [Temiz alan kurulumu](docs/NSS-GUNCELLEME.md#3-ubuntuda-paket-ekleyip-derleme),
 [sysupgrade adımları ve korunan bölümler](docs/SYSUPGRADE.md), lisanslar [NOTICE](NOTICE.md).
+
+## LAN port adları
+
+29 Kasım kaynaklarında port adları kasadaki yazıyla eşleşir:
+
+| Kasadaki port | OpenWrt adı |
+| --- | --- |
+| LAN1 | `lan1` |
+| LAN2 | `lan2` |
+| LAN3 | `lan3` |
+| WAN | `wan` |
+
+Üç LAN portunun TSO desteği aynı derlemeye dahildir. Eski derleme alanlarında
+`nss/build.sh` port etiketlerini de günceller; diğer DTS ayarlarını korur.
+Yeni kaynakların etkili olması için firmware yeniden derlenmelidir.
+[Port eşlemesi ve doğrulama ayrıntıları](nss/HOST-TX-TUNING.md#enclosure-labels).

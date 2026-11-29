@@ -1,0 +1,5 @@
+#!/bin/sh
+[ "$(cat /tmp/sysinfo/board_name 2>/dev/null)" = 'zte,mf297d' ] || exit 0
+/usr/sbin/mf297d-portnames || exit 1
+/etc/init.d/mf297d-portnames enable
+exit 0

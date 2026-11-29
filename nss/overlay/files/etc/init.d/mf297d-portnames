@@ -1,0 +1,6 @@
+#!/bin/sh /etc/rc.common
+# Rename legacy DTB ports before NSS (19) and netifd (20) start.
+START=17
+start() {
+ /usr/sbin/mf297d-portnames
+}

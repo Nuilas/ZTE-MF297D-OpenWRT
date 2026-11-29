@@ -75,19 +75,19 @@
     },
     "dts/mf297d-maintenance-env.dts": {
       "bytes": 33224,
-      "sha256": "92b4f1aaef23a8ea72f1b15bedc668bfd0ec390c39d52f414f60a4cd60ab3588"
+      "sha256": "1fa50959b3852b2ec756d1e2f162bc3aba8edcade89e814f9bbb52d7529c3c4b"
     },
     "dts/mf297d-maintenance.dts": {
       "bytes": 33241,
-      "sha256": "9fd33f7c7ffb5e1897a42dec6efd29ebefb704dc916189003dda64494d9546a4"
+      "sha256": "ce35c489b7b7dd39623fb7c649bf2852129d30d784717d26ef125bfa100f020e"
     },
     "dts/mf297d-native.dts": {
       "bytes": 33586,
-      "sha256": "aa778e1adfc005f76f6d93801b1f50b4a4eefdd47e4e1090b436a44a388b2ca3"
+      "sha256": "a479327dd479656ce9c8b257a8dee4ff44226cc5a9cd24c8318d97c9f32a0614"
     },
     "dts/mf297d-recovery.dts": {
       "bytes": 33166,
-      "sha256": "2d9e9cb2c46b7ea5b1f5e2820c2374bff7bfa039da2b70fb249758b0f93a2715"
+      "sha256": "368bfb20c9dbd895ac47871a88e2d738439915489ac99d69fd1bc8be898c54ce"
     },
     "files/etc/init.d/mf297d-wifi": {
       "bytes": 258,
@@ -142,8 +142,8 @@
       "sha256": "414e51d446bcedad6df68912bc557ce3c7bd13a9f7b0c6bbab4432d389f4cdc7"
     },
     "nss/build.sh": {
-      "bytes": 1697,
-      "sha256": "1c3386b100cf951ae5bc509b68fe36c0bb09b18435ec35cc9aa7bc32cfebedd9"
+      "bytes": 1753,
+      "sha256": "74fa3b516f8e745f3473295ffa836250e08e4213aa160549809430fa69821fd9"
     },
     "nss/config/initramfs.config": {
       "bytes": 304575,
@@ -154,8 +154,8 @@
       "sha256": "6beefde7c21cf7a6e1171bb22149e0ea66a94f0345f34f307a6099903d667584"
     },
     "nss/configure.sh": {
-      "bytes": 1738,
-      "sha256": "284f61748f81a6aca5c8e1cc6887dc1be36a4061a933abca397d161cf7582792"
+      "bytes": 1814,
+      "sha256": "05d0c89b66dc32dc0fccb953f3ead131b3225e2e4207206bd9aaad11d09ed1d5"
     },
     "nss/feed-overlay/qca-nss-drv/patches/0990-nss-queue-registration-on-available-cpus.patch": {
       "bytes": 1187,
@@ -355,7 +355,7 @@
     },
     "nss/overlay/target/linux/qualcommax/dts/ipq5018-zte-mf297d.dts": {
       "bytes": 35342,
-      "sha256": "652b0a4bc35ffcc4b06feca3aecda558bddf7e2b1878c6685a6e2591c3cba304"
+      "sha256": "f27994f490273dc0e82f518a5b93500b6642464dc41123f7b0edbe1406998450"
     },
     "nss/overlay/target/linux/qualcommax/patches-6.18/0803-firmware-qcom_scm-ipq5332-add-msa-lock-unlock-suppor.patch": {
       "bytes": 3487,
@@ -502,8 +502,8 @@
       "sha256": "c4230c9e34be602a27703a8acbb2ddcf56e65169e65878c5fe69623ff97b19c5"
     },
     "README.md": {
-      "bytes": 11084,
-      "sha256": "0427d1b46c370a9230f4fd5c1c614cefafc83c8632b2766b6cd06fb0ce2a4e89"
+      "bytes": 11628,
+      "sha256": "dbb00575fd1527f177c959282875e5ccc057fafe7806adc192919c2b28ce55fe"
     },
     "reference/env-writer/README.md": {
       "bytes": 961,
@@ -846,8 +846,8 @@
       "sha256": "c1676b2fda9c4fe1b8aa0f4d2c5924555540b8e66b8cd50cea43f1e64ff04b6d"
     },
     "nss/HOST-TX-TUNING.md": {
-      "bytes": 7139,
-      "sha256": "f5d5a16fe2b10e6200eb2d7c0fa5e6f913f6040c0b29f40b31fad4c8b3714c21"
+      "bytes": 8281,
+      "sha256": "7c01a46fb969f16d35cbbe5fea1a6911d6188ef9e4edd8f5a92d97d2a7d1919b"
     },
     "nss/src/host_tso.c": {
       "bytes": 7164,
@@ -862,8 +862,8 @@
       "sha256": "52026a9df4f8cee96704fb9c7399a236c0e370d30242ba9e91193aa56b6773f6"
     },
     "nss/tools/enable-host-tx.py": {
-      "bytes": 2466,
-      "sha256": "c3cb6cd72dbe2adce17980f992cf56c7dc9ed62846f6f266905c3d79ea39d39f"
+      "bytes": 2563,
+      "sha256": "56e68062ec0b6d6f2cd9904ec6b16d78e90f27ba60709b3385b0bc0b3177f33e"
     },
     "nss/overlay/files/usr/sbin/mf297d-host-tx": {
       "bytes": 2782,
@@ -882,8 +882,8 @@
       "sha256": "a5fe57d8dfba1ded751955de7603b1acc3b40714ff96d153f535064537d80682"
     },
     "nss/overlay/files/etc/sysupgrade.conf": {
-      "bytes": 199,
-      "sha256": "683d21155ac54e5a48fb4a780ee302ea688e325b426be906adedb73adab00789"
+      "bytes": 285,
+      "sha256": "de7d4875fd08ed291528af6610e2f93f81e481cb52ba7c0b8b515c053e6ce754"
     },
     "nss/overlay/files/etc/config/mf297d-ttl": {
       "bytes": 142,
@@ -932,6 +932,26 @@
     "nss/tools/optimize-status.py": {
       "bytes": 4508,
       "sha256": "59fbb4e4801abc66499c56eae9ffcabd3efa49817e799cfd65aa9514bf3b0dca"
+    },
+    "nss/tools/fix-port-labels.py": {
+      "bytes": 864,
+      "sha256": "b3c5afb454b458ef18bc0f0d683afde808d2ba3619e83eee3f01c95cc8dcdd72"
+    },
+    "nss/tests/test-port-labels.py": {
+      "bytes": 1841,
+      "sha256": "c033d3e882766e5b5c7f1fb627633458ad22c3375f42680f4d5a95a184e36fcb"
+    },
+    "nss/overlay/files/usr/sbin/mf297d-portnames": {
+      "bytes": 1728,
+      "sha256": "31693379abc7d0f8be4d86f3d7cf454b67f6685a2ca6ab443edb3c276b4578b5"
+    },
+    "nss/overlay/files/etc/init.d/mf297d-portnames": {
+      "bytes": 139,
+      "sha256": "ff45ed46df92d29ca9003603b98c441a418ea970f473a674b76988f5c5833b23"
+    },
+    "nss/overlay/files/etc/uci-defaults/09-mf297d-portnames": {
+      "bytes": 164,
+      "sha256": "32434745540fe1e2214fa448f1ae7ea5a2c64af16b86eff68838fcf901b8fa72"
     }
   }
 }

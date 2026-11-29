@@ -27,13 +27,35 @@ The loader now checks actual TSO features instead of trusting only its module
 enable flag. Rebuild the companion with the image's own kernel; do not install
 an unrelated precompiled module.
 
-The current unit's kernel-matched module was tested with its LAN target changed
-to `lan3`, preserving all executable instructions and its original kernel ABI.
-Two parallel HTTPS downloads through Xray improved from 88.86 to 209.15 Mbps.
-The new all-port source compiles; simultaneous traffic on all three ports has
-not been tested. This port fix does not establish a 500 Mbps VPN guarantee.
+Initially the current unit's kernel-matched module was tested with its LAN
+target changed to `lan3`, preserving all executable instructions and its
+original kernel ABI. Two parallel HTTPS downloads through Xray improved from
+88.86 to 209.15 Mbps.
+
+The all-port module was subsequently rebuilt with the running kernel's own
+configuration and OpenWrt compiler flags. The unchanged control reproduced
+all loadable sections and normalized relocation targets of the original
+module exactly, excluding its nonfunctional GNU build ID. The all-port
+variant was then installed and actual TSO features verified on eth0 and all
+three LAN interfaces. An 8 MiB LAN1 download passed SHA256 validation and
+advanced the GSO counter by 1318 packets. Simultaneous traffic on all three
+ports has not been tested. This does not establish a 500 Mbps VPN guarantee.
 The user's subsequent Speedtest application result was 126/56 Mbps, so the
 remaining VPN throughput problem is still open.
+
+## Enclosure labels
+
+The corrected DTS mapping is LAN1=`lan1`/switch p2, LAN2=`lan2`/p3,
+LAN3=`lan3`/p4, and WAN=`wan`/p5. `fix-port-labels.py` also updates an
+existing build tree without replacing its boot arguments or other DTS
+customizations. It runs from `nss/build.sh`.
+
+For an installed legacy DTB, `mf297d-portnames` applies the same names at
+startup 17, before NSS and netifd. It checks physical port identifiers and
+does nothing on a corrected DTB. The live rename was guarded with automatic
+rollback and verified with a checksum-correct LAN transfer. Default br-lan
+still contains all three LAN interfaces. The helper refuses a live rename
+while the host TSO module is enabled.
 
 The loader requires a SHA256 match of `/sys/kernel/notes` with the identity
 installed beside the module. The OpenWrt package generates this identity from

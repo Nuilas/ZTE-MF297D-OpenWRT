@@ -1,0 +1,46 @@
+#!/bin/sh
+# Compatibility for installed DTBs with LAN1/LAN3 reversed. Updated DTBs
+# already provide these names, so they do not need a runtime rename.
+set -eu
+[ "$(cat /tmp/sysinfo/board_name 2>/dev/null)" = 'zte,mf297d' ] || exit 0
+if [ -r /sys/module/mf297d_host_tso/parameters/enable ] &&
+   [ "$(cat /sys/module/mf297d_host_tso/parameters/enable)" = Y ]; then
+ echo 'Disable the host TSO service before renaming ports.' >&2
+ exit 1
+fi
+find_port() {
+ local name
+ for name in lan1 lan3 mf297d-p2 mf297d-p4; do
+  [ "$(cat /sys/class/net/$name/phys_port_name 2>/dev/null || true)" != "$1" ] || { echo "$name"; return 0; }
+ done
+ return 1
+}
+rename_pair() {
+ local p2 p4
+ p2=$(find_port p2) || return 1
+ p4=$(find_port p4) || return 1
+ ip link set dev "$p2" down || return 1
+ ip link set dev "$p4" down || return 1
+ [ "$p2" = mf297d-p2 ] || ip link set dev "$p2" name mf297d-p2 || return 1
+ [ "$p4" = mf297d-p4 ] || ip link set dev "$p4" name mf297d-p4 || return 1
+ ip link set dev mf297d-p2 name "$1" || return 1
+ ip link set dev mf297d-p4 name "$2" || return 1
+}
+case "${1:-}" in
+ --legacy) rename_pair lan3 lan1 ;;
+ ''|--live)
+  [ "$(cat /sys/class/net/lan1/phys_port_name 2>/dev/null || true)" != p2 ] || exit 0
+  [ "$(cat /sys/class/net/lan1/phys_port_name 2>/dev/null || true)" = p4 ] || exit 1
+  [ "$(cat /sys/class/net/lan3/phys_port_name 2>/dev/null || true)" = p2 ] || exit 1
+  if ! rename_pair lan1 lan3; then
+   rename_pair lan3 lan1 || true
+   exit 1
+  fi
+  ;;
+ *) echo 'Usage: mf297d-portnames [--live|--legacy]' >&2; exit 2 ;;
+esac
+if [ "${1:-}" = --live ] || [ "${1:-}" = --legacy ]; then
+ ip link set dev lan1 up
+ ip link set dev lan3 up
+fi
+logger -t mf297d-portnames 'LAN labels mapped by physical switch port'
