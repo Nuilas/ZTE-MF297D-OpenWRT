@@ -247,3 +247,10 @@ Derlemek modeme kendiliğinden yazmaz. [Temiz alan kurulumu](docs/NSS-GUNCELLEME
 `nss/build.sh` port etiketlerini de günceller; diğer DTS ayarlarını korur.
 Yeni kaynakların etkili olması için firmware yeniden derlenmelidir.
 [Port eşlemesi ve doğrulama ayrıntıları](nss/HOST-TX-TUNING.md#enclosure-labels).
+
+## NFC donanım hattı
+
+NFC uygulamasının çipe ulaşabilmesi için eksik I²C denetleyicisi ve GPIO33/34
+pin ayarları eklendi. Güncel `nss/build.sh` mevcut derleme alanına bu düzeltmeyi
+de uygular. NFC uygulaması ile `i2c-tools` ayrıca seçili olmalıdır.
+[Donanım düzeltmesi ve test kapsamı](nss/NFC.md).

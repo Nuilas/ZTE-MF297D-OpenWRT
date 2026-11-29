@@ -82,8 +82,8 @@
       "sha256": "ce35c489b7b7dd39623fb7c649bf2852129d30d784717d26ef125bfa100f020e"
     },
     "dts/mf297d-native.dts": {
-      "bytes": 33586,
-      "sha256": "a479327dd479656ce9c8b257a8dee4ff44226cc5a9cd24c8318d97c9f32a0614"
+      "bytes": 34058,
+      "sha256": "6feed3eb372dde3972ce9dd69e240af58b520ee2148147e564a293d22a1fc245"
     },
     "dts/mf297d-recovery.dts": {
       "bytes": 33166,
@@ -142,8 +142,8 @@
       "sha256": "414e51d446bcedad6df68912bc557ce3c7bd13a9f7b0c6bbab4432d389f4cdc7"
     },
     "nss/build.sh": {
-      "bytes": 1973,
-      "sha256": "ec283e51b7a5d03e3b96cd25ebff2f027ac613bae5e790a7d6c4ea021dfa27d7"
+      "bytes": 2028,
+      "sha256": "1941ecb2bd9aa182312937e1db2042724c33fa17e4d30cd9488b38855d447442"
     },
     "nss/config/initramfs.config": {
       "bytes": 304575,
@@ -354,8 +354,8 @@
       "sha256": "fdedd6afb23f0699174a5f7cb9c608d5bcb86da1f884cd94a061ddcd48e63af1"
     },
     "nss/overlay/target/linux/qualcommax/dts/ipq5018-zte-mf297d.dts": {
-      "bytes": 35342,
-      "sha256": "f27994f490273dc0e82f518a5b93500b6642464dc41123f7b0edbe1406998450"
+      "bytes": 35814,
+      "sha256": "ba7f9bd34f0b9a45c35edb83fe5d1c1089857b30835f9c114ee722d5ad62ef6f"
     },
     "nss/overlay/target/linux/qualcommax/patches-6.18/0803-firmware-qcom_scm-ipq5332-add-msa-lock-unlock-suppor.patch": {
       "bytes": 3487,
@@ -502,8 +502,8 @@
       "sha256": "c4230c9e34be602a27703a8acbb2ddcf56e65169e65878c5fe69623ff97b19c5"
     },
     "README.md": {
-      "bytes": 12399,
-      "sha256": "c612176fcdda23528177e84b7b846ca6b14e2a8bec3d64438d9c665e90873c13"
+      "bytes": 12726,
+      "sha256": "49f2cfd748bd8cd72c265435b69df81893d05ce622eb0f0e3b1afec61fb35ce6"
     },
     "reference/env-writer/README.md": {
       "bytes": 961,
@@ -980,6 +980,18 @@
     "nss/experiments/xray-tls-batch/test_build.py": {
       "bytes": 1682,
       "sha256": "ae14d1308b93128210f5fcab2123d0ed9df2294825f95207513356a9ed5595e8"
+    },
+    "nss/NFC.md": {
+      "bytes": 2000,
+      "sha256": "beafcd2dca700bc320e4d8005aa51f2f0514dc8c9a792049314aa73a453377c5"
+    },
+    "nss/tools/enable-nfc-i2c.py": {
+      "bytes": 1392,
+      "sha256": "63ffd95ec6d9c145c49882b5960d7de6cb9daca2033fe2d79f98f083f170a293"
+    },
+    "nss/tests/test-nfc-i2c.py": {
+      "bytes": 2428,
+      "sha256": "935472ef588a9ffa2e4834d56d240e6a2e4143b70c833c658c7e755f8c544afc"
     }
   }
 }
