@@ -18,6 +18,15 @@ refresh_wan_soft_offloads() {
  fi
 }
 
+tso_ready() {
+ local dev
+ for dev in eth0 $(uci -q get mf297d_tuning.general.host_ipv4_tso_ports || echo 'lan1 lan2 lan3'); do
+  case "$dev" in eth0|lan1|lan2|lan3) ;; *) return 1 ;; esac
+  ethtool -k "$dev" 2>/dev/null | grep -q 'tx-tcp-segmentation: on' || return 1
+ done
+ return 0
+}
+
 tso_apply() {
  [ "$(uci -q get mf297d_tuning.general.host_ipv4_tso || echo 1)" = '1' ] || return 0
  if [ ! -d /sys/module/mf297d_host_tso ]; then
@@ -28,8 +37,7 @@ tso_apply() {
   insmod "$module" seconds=0 || return 1
  fi
  if [ "$(cat /sys/module/mf297d_host_tso/parameters/enable)" = 'Y' ]; then
-  if ethtool -k lan1 2>/dev/null | grep -q 'tx-tcp-segmentation: on' &&
-     ethtool -k eth0 2>/dev/null | grep -q 'tx-tcp-segmentation: on'; then
+  if tso_ready; then
    return 0
   fi
   echo N > /sys/module/mf297d_host_tso/parameters/enable || return 1

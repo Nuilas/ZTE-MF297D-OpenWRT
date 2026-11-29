@@ -22,7 +22,7 @@ struct saved_port {
 };
 static char *bridge_name="br-lan";
 module_param(bridge_name,charp,0400);
-static struct saved_port ports[]={{.name="eth0"},{.name="lan1"},{.route_only=true}};
+static struct saved_port ports[]={{.name="eth0"},{.name="lan1"},{.name="lan2"},{.name="lan3"},{.route_only=true}};
 static const struct net_device_ops *original_ops;
 static struct net_device_ops tso_ops;
 static const struct qca_dwmac_dp_owner *owner;
@@ -88,7 +88,7 @@ static int attach_rtnl(void)
   p->ipv4_max=READ_ONCE(d->gso_ipv4_max_size);
   if(p->ipv4_max<32768){ret=-EINVAL;goto fail;}
  }
- if(!(ports[2].dev->priv_flags&IFF_EBRIDGE)){ret=-EINVAL;goto fail;}
+ if(!(ports[ARRAY_SIZE(ports)-1].dev->priv_flags&IFF_EBRIDGE)){ret=-EINVAL;goto fail;}
  owner=READ_ONCE(((struct stmmac_priv *)netdev_priv(ports[0].dev))->dp_owner);
  if(!owner){ret=-ENODEV;goto fail;}
  /* RTNL excludes another detach; wait out its old TX readers before
@@ -110,7 +110,7 @@ static int attach_rtnl(void)
   if(!(d->features&NETIF_F_TSO)){ret=-EOPNOTSUPP;restore_rtnl();return ret;}
  }
  if(seconds)schedule_delayed_work(&rollback_work,msecs_to_jiffies(seconds*1000));
- pr_info("mf297d-host-tso: IPv4 TSO enabled on eth0/lan1; bridge=%s max=32768 rollback=%u\n",bridge_name,seconds);
+ pr_info("mf297d-host-tso: IPv4 TSO enabled on eth0/lan1/lan2/lan3; bridge=%s max=32768 rollback=%u\n",bridge_name,seconds);
  return 0;
 fail:
  for(i=0;i<ARRAY_SIZE(ports);i++)ports[i].dev=NULL;
@@ -160,7 +160,7 @@ static int __init host_tso_init(void)
  int ret;
  if(!of_machine_is_compatible("zte,mf297d"))return -ENODEV;
  if(seconds>30 || !bridge_name || strnlen(bridge_name,IFNAMSIZ)>=IFNAMSIZ)return -EINVAL;
- ports[2].name=bridge_name;
+ ports[ARRAY_SIZE(ports)-1].name=bridge_name;
  ret=register_netdevice_notifier(&notifier);if(ret)return ret;
  ready=true;pr_info("mf297d-host-tso: loaded inactive; rollback=%u\n",seconds);
  return 0;

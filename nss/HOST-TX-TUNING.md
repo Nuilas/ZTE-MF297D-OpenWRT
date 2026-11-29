@@ -7,7 +7,7 @@ throughput does not measure that path. The processor's AES/PMULL support was
 present and Go's accelerated AES routines were observed in a live CPU profile.
 
 This board-specific service restores IPv4 TX checksum on eth0, enables the
-kernel-bound `mf297d_host_tso` companion for eth0/LAN1, and repairs a WAN
+kernel-bound `mf297d_host_tso` companion for eth0 and all three LAN netdevices, and repairs a WAN
 software-GRO/GSO actual-off/wanted-on inconsistency. It respects an explicit
 user request to keep WAN GRO/GSO off. IPv6, CPU clocks and Xray itself are
 unchanged. The service checks state every 30 seconds without bouncing links
@@ -18,8 +18,22 @@ NSS data-plane owner is active. VLAN safety checks remain in place. The routed
 bridge and lower devices use a matching 32 KiB IPv4 GSO ceiling. No DMA/ring
 configuration or firmware messages are changed. RTNL, netdevice-unregister
 notification and `synchronize_net()` protect attachment/removal; no long-lived
-netdevice reference prevents bridge deletion. The tested live configuration
-accelerates LAN1. Other ports keep their previous behavior.
+netdevice reference prevents bridge deletion.
+
+The 2026-11-29 source update covers Linux `lan1`, `lan2`, and `lan3`. Physical
+case labels do not reliably match these names: on the latest tested unit,
+physical LAN1 is Linux `lan3`. The previous LAN1-only module missed this port.
+The loader now checks actual TSO features instead of trusting only its module
+enable flag. Rebuild the companion with the image's own kernel; do not install
+an unrelated precompiled module.
+
+The current unit's kernel-matched module was tested with its LAN target changed
+to `lan3`, preserving all executable instructions and its original kernel ABI.
+Two parallel HTTPS downloads through Xray improved from 88.86 to 209.15 Mbps.
+The new all-port source compiles; simultaneous traffic on all three ports has
+not been tested. This port fix does not establish a 500 Mbps VPN guarantee.
+The user's subsequent Speedtest application result was 126/56 Mbps, so the
+remaining VPN throughput problem is still open.
 
 The loader requires a SHA256 match of `/sys/kernel/notes` with the identity
 installed beside the module. The OpenWrt package generates this identity from
