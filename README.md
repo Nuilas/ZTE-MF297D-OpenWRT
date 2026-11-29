@@ -5,9 +5,9 @@
 Sorumluluk reddi. Cihazın bilinen bir brick kurtarma yöntemi yok. Uart erişimi bulamadık. Cihazınızı brick ederseniz çöp etmiş olursunuz. Sorumluluk tamamen size aittir.
 
 MF297D NSS için IPv4 TX checksum, NSS sahibiyle uyumlu TSO kontrolü ve WAN
-GRO/GSO durum düzeltmesi eklendi. Özgün Xray ile ölçümler:
+GRO/GSO durum düzeltmesi eklendi. Özgün Xray ile önceki ölçümler:
 
-- TTL 64 açık uzun internet VPN testleri: **345–438 Mbps**; 438 Mbps sabit hız değildir.
+- TTL 64 açık HTTPS/Vision internet VPN testleri: **345–438 Mbps**; düz TCP Speedtest sonucu değildir.
 - Geçici CPU1 yerleşimiyle en yüksek: **473 Mbps**; sürekli hız garantisi değildir.
 - Yaklaşık **202 Mbps** sabit VPN trafiğinde ortalama **%52 CPU**.
 - Ayrı yerel TLS/VLESS Vision testi: **574 Mbps**; internet hızı değildir.
@@ -16,7 +16,15 @@ Canlı test LAN1 ve IPv4 üzerinde yapıldı. Servis yeniden başlatma, otomatik
 tekrar uygulama, yanlış çekirdek kimliğini reddetme ve geri alma doğrulandı.
 Yeniden açılış sonuçları ve test kapsamı
 [VPN/TTL doğrulama belgesinde](docs/VPN-TTL-VALIDATION.md).
-CPU sabitleme veya değiştirilmiş Xray kalıcı olarak eklenmedi.
+Normal derleme özgün Xray kullanır; CPU sabitleme uygulanmaz.
+
+**Düz TCP Speedtest için 500 Mbps sorunu çözülmüş değildir.** 29 Kasım'da aynı
+sunucuyla, TTL 64 açık yapılan tekrarlı testlerde özgün Xray **79–88 Mbps**,
+TLS okuma/yazma blok birleştirme yaması **121–129 Mbps** verdi. Bunlar
+speedtest-go sonuçlarıdır; Windows Ookla uygulamasıyla doğrulama tamamlanmadı.
+[İsteğe bağlı deneysel Xray yaması ve Ubuntu derleme komutları](nss/experiments/xray-tls-batch/README.md)
+ayrıdır; normal derlemeye kendiliğinden eklenmez. Yerel HTTPS hızını genel VPN
+hızı olarak değerlendirmeyin.
 
 **TTL sabitleme varsayılan olarak kapalıdır.** LuCI'de Network → TTL Control
 sayfasından isteğe bağlı açılır; hazır IPv4 değeri 64'tür. TSO/GRO performans

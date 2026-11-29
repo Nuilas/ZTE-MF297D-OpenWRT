@@ -1,0 +1,271 @@
+--- a/proxy/proxy.go
++++ b/proxy/proxy.go
+@@ -185,6 +185,24 @@
+ 
+ 	// internal
+ 	directReadCounter stats.Counter
++	mfBatchEnabled    bool
++}
++
++// mf297d: collect one TLS read without changing protocol buffer sizes.
++// The outer TLS reader can return a complete record in one read. Keep all
++// protocol buffers at buf.Size, then let the existing writer batch them with
++// writev. No waiting for another record and no changes to Vision transitions.
++type visionBatchReader struct {
++	reader  io.Reader
++	scratch []byte
++}
++
++func (r *visionBatchReader) ReadMultiBuffer() (buf.MultiBuffer, error) {
++	n, err := r.reader.Read(r.scratch)
++	if n == 0 {
++		return nil, err
++	}
++	return buf.MergeBytes(nil, r.scratch[:n]), err
+ }
+ 
+ func NewVisionReader(reader buf.Reader, trafficState *TrafficState, isUplink bool, ctx context.Context, conn net.Conn, input *bytes.Reader, rawInput **bytes.Buffer, ob *session.Outbound) *VisionReader {
+@@ -256,6 +274,16 @@
+ 		XtlsFilterTls(buffer, w.trafficState, w.ctx)
+ 	}
+ 
++	if !w.isUplink && !w.mfBatchEnabled && !*withinPaddingBuffers && !*switchToDirectCopy && *currentCommand == 1 {
++		if batching, ok := stat.TryUnwrapStatsConn(w.conn).(interface{ SetReadBatchEnabled(bool) }); ok {
++			// MF297D: retain original record boundaries until encrypted-mode command 1.
++			if single, ok := w.Reader.(*buf.SingleReader); ok {
++				batching.SetReadBatchEnabled(true)
++				w.Reader = &visionBatchReader{reader: single.Reader, scratch: make([]byte, 32*1024)}
++				w.mfBatchEnabled = true
++			}
++		}
++	}
+ 	if *switchToDirectCopy {
+ 		// XTLS Vision processes TLS-like conn's input and rawInput
+ 		if inputBuffer, err := buf.ReadFrom(w.input); err == nil && !inputBuffer.IsEmpty() {
+--- a/proxy/vless/encoding/encoding.go
++++ b/proxy/vless/encoding/encoding.go
+@@ -174,6 +174,13 @@
+ 
+ // XtlsRead can switch to splice copy
+ func XtlsRead(reader buf.Reader, writer buf.Writer, timer *signal.ActivityTimer, conn net.Conn, trafficState *proxy.TrafficState, isUplink bool, ctx context.Context) error {
++ var batch *streamBatchWriter
++ if !isUplink {
++  if _, ok := writer.(*buf.BufferToBytesWriter); ok {
++   batch = &streamBatchWriter{writer: writer}
++   mfBatchConnections.Add(1)
++  }
++ }
+ 	err := func() error {
+ 		for {
+ 			if isUplink && trafficState.Inbound.UplinkReaderDirectCopy || !isUplink && trafficState.Outbound.DownlinkReaderDirectCopy {
+@@ -183,12 +190,17 @@
+ 					writerConn = inbound.Conn
+ 					inTimer = inbound.Timer
+ 				}
++                if batch != nil {
++                    if err := batch.Finish(); err != nil { return err }
++                }
+ 				return proxy.CopyRawConnIfExist(ctx, conn, writerConn, writer, timer, inTimer)
+ 			}
+ 			buffer, err := reader.ReadMultiBuffer()
+ 			if !buffer.IsEmpty() {
+ 				timer.Update()
+-				if werr := writer.WriteMultiBuffer(buffer); werr != nil {
++                output := writer
++                if batch != nil { output = batch }
++                if werr := output.WriteMultiBuffer(buffer); werr != nil {
+ 					return werr
+ 				}
+ 			}
+@@ -197,6 +209,10 @@
+ 			}
+ 		}
+ 	}()
++ if batch != nil {
++  flushErr := batch.Finish()
++  if flushErr != nil && (err == nil || errors.Cause(err) == io.EOF) { err = flushErr }
++ }
+ 	if err != nil && errors.Cause(err) != io.EOF {
+ 		return err
+ 	}
+--- /dev/null
++++ b/proxy/vless/encoding/mf297d_batch.go
+@@ -0,0 +1,78 @@
++package encoding
++
++import (
++	"expvar"
++	"github.com/xtls/xray-core/common/buf"
++	"io"
++	"sync"
++	"time"
++)
++
++var mfBatchConnections = expvar.NewInt("mf297d_batch_connections")
++var mfBatchFlushes = expvar.NewInt("mf297d_batch_flushes")
++var mfBatchBytes = expvar.NewInt("mf297d_batch_bytes")
++
++// streamBatchWriter batches only the local TCP write side. A short timer bounds
++// interactive latency, and Finish drains it before a Vision direct-copy switch.
++// It never changes TLS, padding commands, packet writers or protocol buffers.
++type streamBatchWriter struct {
++	mu      sync.Mutex
++	writer  buf.Writer
++	pending buf.MultiBuffer
++	timer   *time.Timer
++	err     error
++	closed  bool
++}
++
++func (w *streamBatchWriter) flushLocked() error {
++	if w.timer != nil {
++		w.timer.Stop()
++		w.timer = nil
++	}
++	pending := w.pending
++	w.pending = nil
++	if len(pending) == 0 {
++		return w.err
++	}
++	if w.err != nil {
++		buf.ReleaseMulti(pending)
++		return w.err
++	}
++	mfBatchFlushes.Add(1)
++	mfBatchBytes.Add(int64(pending.Len()))
++	w.err = w.writer.WriteMultiBuffer(pending)
++	return w.err
++}
++
++func (w *streamBatchWriter) WriteMultiBuffer(mb buf.MultiBuffer) error {
++	w.mu.Lock()
++	defer w.mu.Unlock()
++	if w.err != nil || w.closed {
++		buf.ReleaseMulti(mb)
++		if w.err != nil {
++			return w.err
++		}
++		return io.ErrClosedPipe
++	}
++	w.pending = append(w.pending, mb...)
++	if w.pending.Len() >= 64*1024 {
++		return w.flushLocked()
++	}
++	if w.timer == nil {
++		w.timer = time.AfterFunc(2*time.Millisecond, func() {
++			w.mu.Lock()
++			defer w.mu.Unlock()
++			if !w.closed {
++				w.flushLocked()
++			}
++		})
++	}
++	return nil
++}
++
++func (w *streamBatchWriter) Finish() error {
++	w.mu.Lock()
++	defer w.mu.Unlock()
++	w.closed = true
++	return w.flushLocked()
++}
+--- /dev/null
++++ b/proxy/vless/encoding/mf297d_batch_test.go
+@@ -0,0 +1,50 @@
++package encoding
++import (
++ "bytes"
++ "errors"
++ "sync"
++ "testing"
++ "time"
++ "github.com/xtls/xray-core/common/buf"
++)
++type captureBatchWriter struct {
++ mu sync.Mutex
++ data []byte
++ calls int
++ fail error
++ notice chan struct{}
++}
++func(w *captureBatchWriter) WriteMultiBuffer(mb buf.MultiBuffer) error {
++ defer buf.ReleaseMulti(mb);w.mu.Lock();defer w.mu.Unlock()
++ w.calls++
++ for _,b:=range mb { w.data=append(w.data,b.Bytes()...) }
++ if w.notice!=nil { select {case w.notice<-struct{}{}:default:} }
++ return w.fail
++}
++func TestStreamBatchOrderingAndFinish(t *testing.T) {
++ target:=&captureBatchWriter{};w:=&streamBatchWriter{writer:target}
++ var want []byte
++ for i:=0;i<93;i++ {
++  payload:=bytes.Repeat([]byte{byte(i)},1001);want=append(want,payload...)
++  if err:=w.WriteMultiBuffer(buf.MergeBytes(nil,payload));err!=nil {t.Fatal(err)}
++ }
++ if err:=w.Finish();err!=nil {t.Fatal(err)}
++ if err:=w.Finish();err!=nil {t.Fatal(err)}
++ if !bytes.Equal(want,target.data){t.Fatal("stream changed or reordered")}
++ if target.calls>=93 {t.Fatal("writes were not batched")}
++ if err:=w.WriteMultiBuffer(buf.MergeBytes(nil,[]byte("late")));err==nil {t.Fatal("accepted write after Finish")}
++}
++func TestStreamBatchTimerFlush(t *testing.T) {
++ target:=&captureBatchWriter{notice:make(chan struct{},1)};w:=&streamBatchWriter{writer:target}
++ if err:=w.WriteMultiBuffer(buf.MergeBytes(nil,[]byte("interactive")));err!=nil {t.Fatal(err)}
++ select {case <-target.notice:case <-time.After(time.Second):t.Fatal("small write did not flush")}
++ if err:=w.Finish();err!=nil {t.Fatal(err)}
++ if string(target.data)!="interactive" {t.Fatal("small payload lost")}
++}
++func TestStreamBatchWriteError(t *testing.T) {
++ sentinel:=errors.New("write failed");target:=&captureBatchWriter{fail:sentinel};w:=&streamBatchWriter{writer:target}
++ if err:=w.WriteMultiBuffer(buf.MergeBytes(nil,make([]byte,65536)));err!=sentinel {t.Fatal(err)}
++ if err:=w.WriteMultiBuffer(buf.MergeBytes(nil,[]byte("later")));err!=sentinel {t.Fatal(err)}
++ if err:=w.Finish();err!=sentinel {t.Fatal(err)}
++ if target.calls!=1 {t.Fatal("retried failed writer")}
++}
+--- /dev/null
++++ b/proxy/mf_batch_guard_test.go
+@@ -0,0 +1,44 @@
++package proxy
++
++import (
++ "bytes"
++ "context"
++ "net"
++ "testing"
++ "time"
++ "github.com/xtls/xray-core/common/buf"
++ "github.com/xtls/xray-core/transport/internet/stat"
++)
++type mfGuardConn struct{*bytes.Reader;calls int}
++func(c *mfGuardConn) SetReadBatchEnabled(v bool){if v{c.calls++}}
++func(c *mfGuardConn) Write(b []byte)(int,error){return len(b),nil}
++func(c *mfGuardConn) Close()error{return nil}
++func(c *mfGuardConn) LocalAddr()net.Addr{return &net.TCPAddr{}}
++func(c *mfGuardConn) RemoteAddr()net.Addr{return &net.TCPAddr{}}
++func(c *mfGuardConn) SetDeadline(time.Time)error{return nil}
++func(c *mfGuardConn) SetReadDeadline(time.Time)error{return nil}
++func(c *mfGuardConn) SetWriteDeadline(time.Time)error{return nil}
++func TestMFVisionBatchGuard(t *testing.T){
++ for _,test:=range []struct{name string;command int;uplink bool;want int}{
++  {"plain-downlink",1,false,1},{"undecided",0,false,0},{"direct-copy-command",2,false,0},{"uplink",1,true,0},
++ }{
++  t.Run(test.name,func(t *testing.T){
++   raw:=&mfGuardConn{Reader:bytes.NewReader(nil)}
++   conn:=&stat.CounterConnection{Connection:raw}
++   state:=&TrafficState{}
++   state.Inbound.CurrentCommand=test.command;state.Outbound.CurrentCommand=test.command
++   reader:=NewVisionReader(buf.NewReader(bytes.NewReader([]byte("payload"))),state,test.uplink,context.Background(),conn,nil,nil,nil)
++   mb,e:=reader.ReadMultiBuffer();defer buf.ReleaseMulti(mb)
++   if e!=nil{t.Fatal(e)};if raw.calls!=test.want{t.Fatalf("opt-in calls=%d want=%d",raw.calls,test.want)}
++  })
++ }
++}
++func TestMFInitialVisionReadKeepsOriginalLimit(t *testing.T){
++ raw:=&mfGuardConn{Reader:bytes.NewReader(nil)}
++ state:=&TrafficState{}
++ reader:=NewVisionReader(buf.NewReader(bytes.NewReader(make([]byte,32768))),state,false,context.Background(),raw,nil,nil,nil)
++ mb,e:=reader.ReadMultiBuffer();defer buf.ReleaseMulti(mb)
++ if e!=nil{t.Fatal(e)}
++ if mb.Len()>buf.Size{t.Fatalf("record read changed before command 1: %d",mb.Len())}
++ if raw.calls!=0{t.Fatal("enabled TLS batch while Vision decision is pending")}
++}

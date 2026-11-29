@@ -10,6 +10,9 @@ export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 jobs=${JOBS:-8}
 make -j"$jobs" tools/install
 make -j"$jobs" toolchain/install
+if [ "${XRAY_TLS_BATCH:-0}" = 1 ]; then
+ python3 "$integration/experiments/xray-tls-batch/build.py" --tree "$tree"
+fi
 python3 "$integration/tools/enable-sysupgrade.py" "$tree"
 python3 "$integration/tools/enable-host-tx.py" "$tree"
 python3 "$integration/tools/fix-port-labels.py" "$tree"

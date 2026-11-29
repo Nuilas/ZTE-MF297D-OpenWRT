@@ -142,8 +142,8 @@
       "sha256": "414e51d446bcedad6df68912bc557ce3c7bd13a9f7b0c6bbab4432d389f4cdc7"
     },
     "nss/build.sh": {
-      "bytes": 1753,
-      "sha256": "74fa3b516f8e745f3473295ffa836250e08e4213aa160549809430fa69821fd9"
+      "bytes": 1871,
+      "sha256": "c91958e15203c5c7e1fe82406412f1ebda645d9c5a7562f4671108c59ace7ff6"
     },
     "nss/config/initramfs.config": {
       "bytes": 304575,
@@ -502,8 +502,8 @@
       "sha256": "c4230c9e34be602a27703a8acbb2ddcf56e65169e65878c5fe69623ff97b19c5"
     },
     "README.md": {
-      "bytes": 11628,
-      "sha256": "dbb00575fd1527f177c959282875e5ccc057fafe7806adc192919c2b28ce55fe"
+      "bytes": 12220,
+      "sha256": "da65ef48db16f1d3009408267ba7d50c1e2819ff2fa6cfa6cd59c78fc06fc5db"
     },
     "reference/env-writer/README.md": {
       "bytes": 961,
@@ -952,6 +952,30 @@
     "nss/overlay/files/etc/uci-defaults/09-mf297d-portnames": {
       "bytes": 164,
       "sha256": "32434745540fe1e2214fa448f1ae7ea5a2c64af16b86eff68838fcf901b8fa72"
+    },
+    "nss/experiments/xray-tls-batch/README.md": {
+      "bytes": 3270,
+      "sha256": "5c1c4ed2d6d8393fe722778dc3a7fae43f1adb542580aae514e0377306feecd8"
+    },
+    "nss/experiments/xray-tls-batch/build.py": {
+      "bytes": 4367,
+      "sha256": "36c7001040464c6faf8c2b7fab5ed20225f65609face1edb698a8aed2f31fce7"
+    },
+    "nss/experiments/xray-tls-batch/xray.patch": {
+      "bytes": 9449,
+      "sha256": "8a9ffa70aac0488967cd0c69401de66c693757edc8b755142e9bbef5da32e8bd"
+    },
+    "nss/experiments/xray-tls-batch/utls.patch": {
+      "bytes": 11255,
+      "sha256": "1412df8fc8506ceff5ec231f223b28af94583e328f7efadec14fe56f873b7f46"
+    },
+    "nss/experiments/xray-tls-batch/LICENSE-utls": {
+      "bytes": 1479,
+      "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+    },
+    "nss/experiments/xray-tls-batch/LICENSE-xray": {
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
     }
   }
 }
