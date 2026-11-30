@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import queue
+import socket
 import sys
 import threading
 import tkinter as tk
@@ -13,7 +14,7 @@ from controller import Manager, generate_password
 from flash_backup import run_backup
 import windows_net
 
-VERSION = '1.0.5'
+VERSION = '1.0.7'
 
 class Application:
     def __init__(self, root, data_dir, preview=False):
@@ -286,9 +287,25 @@ def main():
     parser.add_argument('--data-dir')
     parser.add_argument('--preview',action='store_true')
     parser.add_argument('--self-test',action='store_true')
+    parser.add_argument('--network-self-test',action='store_true')
+    parser.add_argument('--probe-host',default='192.168.50.1')
     parser.add_argument('--gui-smoke-test',action='store_true')
     parser.add_argument('--report')
     args=parser.parse_args()
+    if args.network_self_test:
+        checks=[]
+        for port in (0,80,443,8015):
+            try:
+                with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as probe:
+                    probe.bind((args.probe_host,port))
+                    if port:probe.listen(1)
+                checks.append({'port':port,'result':'ok'})
+            except OSError as error:
+                checks.append({'port':port,'error':str(error)})
+        result={'version':VERSION,'host':args.probe_host,'tcp_checks':checks,'device_changes':False}
+        if args.report:Path(args.report).write_text(json.dumps(result),encoding='utf-8')
+        else:print(json.dumps(result))
+        return
     if args.self_test:
         import scapy.arch.windows
         import cryptography

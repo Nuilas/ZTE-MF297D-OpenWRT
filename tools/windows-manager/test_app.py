@@ -165,6 +165,42 @@ class ControllerTests(TemporaryTest):
         manager=self.manager();manager.ready=False;manager.engine=FakeEngine(username='admin');manager._bootstrap()
         self.assertFalse(manager.ready);self.assertEqual([m for m,a in manager.engine.calls],['GetParameterValues'])
 
+    def test_other_device_legacy_record_does_not_block_preparation(self):
+        manager=self.manager();manager.ready=False
+        previous={'serial':'OTHER','original_period':'7200','wan_telnet_pending':True}
+        manager.cleanup_file.write_text(json.dumps(previous),encoding='utf-8')
+        manager._bootstrap()
+        self.assertTrue(manager.ready)
+        records=[json.loads(p.read_text()) for p in (manager.data_dir/'device-cleanup').glob('*.json')]
+        self.assertIn(previous,records)
+        self.assertEqual(json.loads(manager.cleanup_file.read_text())['serial'],'TEST')
+        self.assertEqual(manager.original_period,'3600')
+
+    def test_same_device_legacy_record_keeps_recovery_and_closes_wan(self):
+        manager=self.manager();manager.ready=False
+        manager.cleanup_file.write_text(json.dumps({'serial':'TEST','original_period':'7200','original_inform_enable':'0','wan_telnet_pending':True}),encoding='utf-8')
+        manager._bootstrap()
+        self.assertTrue(manager.ready);self.assertEqual(manager.original_period,'7200')
+        self.assertEqual(manager.original_inform_enable,'0')
+        writes=[a for m,a in manager.engine.calls if m=='SetParameterValues']
+        self.assertEqual(writes[0][WAN_TELNET][0],'0')
+
+    def test_two_devices_keep_separate_recovery_records(self):
+        first=self.manager();first.ready=False;first._bootstrap()
+        original=first.cleanup_file.read_bytes()
+        second=Manager(self.temp.name);second.engine=FakeEngine();second.engine.device={'serial':'SECOND'}
+        second._bootstrap()
+        self.assertTrue(second.ready);self.assertNotEqual(first.cleanup_file,second.cleanup_file)
+        self.assertEqual(first.cleanup_file.read_bytes(),original)
+        second.stopping.set();second._close_services=lambda:None
+        second.stop(restore_network=False)
+        self.assertTrue(first.cleanup_file.exists());self.assertFalse(second.cleanup_file.exists())
+
+    def test_serial_is_not_used_as_a_filesystem_path(self):
+        manager=self.manager();manager._select_cleanup_file('../../outside')
+        self.assertEqual(manager.cleanup_file.parent,manager.data_dir/'device-cleanup')
+        self.assertEqual(len(manager.cleanup_file.stem),64)
+
     def test_nv_parser_does_not_accept_an_echoed_setting(self):
         self.assertFalse(numeric_nv('nv set telnet_lan_enable=1\nroot#',1));self.assertTrue(numeric_nv('nv get telnet_lan_enable\r\n1\r\nroot#',1))
 
@@ -174,6 +210,34 @@ class ControllerTests(TemporaryTest):
             socket_mock.return_value.bind.side_effect=OSError('busy')
             with self.assertRaises(RuntimeError):manager.start({'Name':'Test','MacAddress':'00-11-22-33-44-55'})
             snapshot.assert_not_called();change.assert_not_called()
+
+    def test_access_denied_port_is_named_before_network_change(self):
+        manager=Manager(self.temp.name)
+        denied=OSError('access denied');denied.winerror=10013
+        with patch('controller.windows_net.is_admin',return_value=True),patch('controller.socket.socket') as sockets,patch('controller.windows_net.snapshot') as snapshot:
+            sockets.return_value.bind.side_effect=denied
+            with self.assertRaisesRegex(RuntimeError,'TCP 80.*10013'):manager.start({'Name':'Test','MacAddress':'00-11-22-33-44-55'})
+            snapshot.assert_not_called()
+
+    def test_temporary_ip_bind_denial_is_retried(self):
+        from windows_net import wait_ipv4_ready
+        denied=OSError('access denied');denied.winerror=10013
+        with patch('windows_net.socket.socket') as sockets,patch('windows_net.time.sleep') as sleep:
+            sockets.return_value.__enter__.return_value.bind.side_effect=[denied,None]
+            wait_ipv4_ready('192.168.50.1')
+            sleep.assert_called_once_with(0.25)
+
+    def test_permanent_ip_bind_denial_is_bounded_and_identified(self):
+        from windows_net import wait_ipv4_ready
+        denied=OSError('access denied');denied.winerror=10013
+        with patch('windows_net.socket.socket') as sockets,patch('windows_net.time.monotonic',side_effect=[0,21]):
+            sockets.return_value.__enter__.return_value.bind.side_effect=denied
+            with self.assertRaisesRegex(RuntimeError,'192.168.50.1.*10013'):wait_ipv4_ready('192.168.50.1')
+
+    def test_acs_bind_error_identifies_endpoint(self):
+        with patch('cwmp.ThreadingHTTPServer',side_effect=PermissionError('10013 denied')):
+            servers=CwmpServers(CwmpEngine(),'192.168.50.1',Path(self.temp.name))
+            with self.assertRaisesRegex(RuntimeError,'TCP 192.168.50.1:80'):servers.start()
 
     def test_failed_wan_cleanup_is_not_reported_as_success(self):
         manager=self.manager()

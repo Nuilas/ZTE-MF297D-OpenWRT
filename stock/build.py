@@ -12,6 +12,7 @@ def main():
   subprocess.run([a.zig,'build-obj','-target','arm-freestanding-eabi','-mcpu','cortex_a7+soft_float','-fno-PIC','-fno-PIE','-fno-unwind-tables','-O','ReleaseSmall','-femit-bin='+str(b/f'mf297d_ramboot_{mode}.ko'),'-cflags','-DRAMBOOT_EXECUTE_ENABLED='+str(int(mode=='execute')),'-marm','-mfloat-abi=soft','-fno-vectorize','-fno-slp-vectorize','-ffreestanding','-fno-stack-protector','-fno-builtin','-fno-pic','-fno-pie','-Wall','-Wextra','-Werror','--',str(src/'mf297d_ramboot.c')],check=True)
  for n in ['ramfetch','ramcommit']:subprocess.run([a.zig,'cc','-target','arm-linux-musleabi','-static','-Os','-s','-Wall','-Wextra','-Werror','-o',str(b/n),str(src/(n+'.c'))],check=True)
  m=json.loads((b/'MANIFEST.json').read_text())
+ m['transfer_protocol']='tcp-port-argument-v2'
  for n in ['mf297d_ramboot_prepare.ko','mf297d_ramboot_execute.ko','ramfetch','ramcommit']:
   data=(b/n).read_bytes();m['files'][n]={'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),'crc32':f'{zlib.crc32(data):08x}'}
  m['new_bundle_live_stock_boot_tested']=False;(b/'MANIFEST.json').write_text(json.dumps(m,indent=2)+'\n')

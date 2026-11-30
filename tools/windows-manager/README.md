@@ -41,7 +41,11 @@ Bu sürüm bir prototiptir. CWMP protokolü, alan/IP kısıtlaması, hata halind
 
 Modem sunucu sertifikasını kabul etmezse bağlantı kurulmayabilir. Uygulama cihazın sertifika doğrulama ayarını kapatmaz. Geçici WAN erişimi kapatma işlemi sonuçlanmadan uygulamayı zorla kapatmayın. Bir sonraki başlangıçta bekleyen temizlik kaydı kontrol edilir.
 
-Çalışma dosyaları varsayılan olarak `%LOCALAPPDATA%\MF297DManager` içindedir. Burada yerel TLS sertifikası, ağ ayarı geri dönüş kaydı ve bekleyen temizlik kaydı bulunur; sUser parolası bulunmaz.
+Çalışma dosyaları varsayılan olarak `%LOCALAPPDATA%\MF297DManager` içindedir. Burada yerel TLS sertifikası, ağ ayarı geri dönüş kaydı ve bekleyen temizlik kayıtları bulunur; sUser parolası bulunmaz.
+
+1.0.6 sürümünde temizlik kayıtları `device-cleanup` klasöründe cihazın seri numarasına göre ayrı tutulur. Eski `cleanup-pending.json` kaydı otomatik taşınır ve korunur. Başka bir MF297D bağlamak önceki cihazın kaydı yüzünden hazırlığı engellemez; eski cihaz yeniden bağlanınca yalnız kendi kaydı kullanılır. Bu dosyaları elle silmeniz gerekmez.
+
+1.0.7 sürümünde Ethernet IP'si atanırken gelen geçici WinError 10013/10049 için en fazla 20 saniye beklenir. Erişim reddi sürerse hata mesajı IP hazırlama, ACS dinleyicisi veya Npcap aşamasını belirtir; ACS hatalarında TCP adresi ve portu gösterilir. Kayıtlar sekmesindeki hata ayrıntısını paylaşın. Bu sürüm Windows port rezervasyonlarını veya güvenlik yazılımı ayarlarını değiştirmez.
 
 ## Kaynaktan test ve derleme
 

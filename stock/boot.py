@@ -2,11 +2,39 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Fixed-B18, RAM-only MF297D bootstrap. Default mode only checks stock identity."""
 from pathlib import Path
-import argparse,base64,getpass,hashlib,json,re,secrets,socket,struct,sys,threading,time,zlib
+import argparse,base64,ctypes,getpass,hashlib,json,os,re,secrets,socket,struct,subprocess,sys,threading,time,zlib
 from telnet_client import TelnetClient
 
 SYMBOLS={'kernel_restart_prepare':0x8033a9b0,'migrate_to_reboot_cpu':0x8033aa04,'cpu_hotplug_enable':0x80321808,'machine_shutdown':0x803122fc,'soft_restart':0x803122c8,'v7_coherent_kern_range':0x8030307c,'freeze_processes':0x8035856c,'thaw_processes':0x80358428,'sys_sync':0x804062c8}
 FILES=[('Image','Image','/tmp/mf297d-Image'),('dtb','mf297d.dtb','/tmp/mf297d-ram.dtb'),('initrd','initramfs.cpio','/tmp/mf297d-initramfs.cpio')]
+
+def open_listener(port=0,host='192.168.1.2'):
+ listener=socket.socket(socket.AF_INET,socket.SOCK_STREAM)
+ try:
+  if os.name=='nt':listener.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
+  else:listener.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+  listener.bind((host,port));listener.listen(1);listener.settimeout(50)
+  return listener
+ except OSError as error:
+  listener.close()
+  raise RuntimeError(f'RAM aktarim TCP dinleyicisi acilamadi: {host}:{port or "otomatik"}. {error}. PC Ethernet adresini ve port rezervasyonlarini kontrol edin.') from error
+
+def add_firewall(port):
+ if os.name!='nt':return None
+ if not ctypes.windll.shell32.IsUserAnAdmin():
+  raise RuntimeError('RAM aktarimi icin PowerShell penceresini Yonetici olarak acin. Gecici guvenlik duvari izni yalniz modem 192.168.1.1 ve secilen TCP portu icin eklenecek.')
+ name='MF297D-RAM-'+secrets.token_hex(8)
+ script="$ErrorActionPreference='Stop'; New-NetFirewallRule -Name '"+name+"' -DisplayName 'MF297D RAM - gecici aktarim' -Direction Inbound -Action Allow -Protocol TCP -LocalPort "+str(int(port))+" -LocalAddress 192.168.1.2 -RemoteAddress 192.168.1.1 -Profile Any | Out-Null"
+ result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',script],capture_output=True,text=True,errors='replace',creationflags=0x08000000,timeout=30)
+ if result.returncode:raise RuntimeError('Gecici RAM aktarim izni eklenemedi: '+result.stderr[-600:])
+ return name
+
+def remove_firewall(name):
+ if not name:return
+ try:
+  result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',"$ErrorActionPreference='Stop'; Remove-NetFirewallRule -Name '"+name+"'"],capture_output=True,text=True,errors='replace',creationflags=0x08000000,timeout=30)
+  if result.returncode:raise RuntimeError(result.stderr[-300:])
+ except Exception as error:print('Gecici firewall kurali kaldirilamadi: '+name+' '+str(error),file=sys.stderr)
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def run(c,cmd,timeout=30):
  text,rc=c.command(cmd,timeout=timeout)
@@ -16,6 +44,7 @@ def has_hash(text,value):return bool(re.search(r'(?m)^'+re.escape(value)+r'\s+',
 def verify_bundle(b):
  m=json.loads((b/'MANIFEST.json').read_text())
  if m['format']!='MF297D-B18-STOCK-RAM-1' or not m['all_25_mtd_readonly'] or not m['no_nand_or_env_writer']:raise ValueError('Taninmayan RAM paketi')
+ if m.get('transfer_protocol')!='tcp-port-argument-v2':raise ValueError('Bu EXE guncel stock-ram klasoruyle kullanilmali; yalniz EXE dosyasini degistirmeyin.')
  for n,v in m['files'].items():
   if Path(n).name!=n or (b/n).stat().st_size!=v['bytes'] or digest(b/n)!=v['sha256']:raise ValueError('Paket hash/boyut hatasi: '+n)
  for n in ['mf297d_ramboot_prepare.ko','mf297d_ramboot_execute.ko']:
@@ -68,8 +97,9 @@ def transfer(c,listener,key,p,remote):
     conn.shutdown(socket.SHUT_WR);state['ok']=True
   except Exception as e:state['error']=str(e)
  th=threading.Thread(target=serve,daemon=True);th.start()
- text,rc=c.command('/tmp/mf297d-ramfetch '+key+' '+token,timeout=70);th.join(5)
- if rc or not state.get('ok'):raise RuntimeError('RAM aktarimi basarisiz. PC Ethernet/firewall TCP18869 kontrol et. '+str(state))
+ port=listener.getsockname()[1]
+ text,rc=c.command('/tmp/mf297d-ramfetch '+key+' '+token+' '+str(port),timeout=70);th.join(5)
+ if rc or not state.get('ok'):raise RuntimeError('RAM aktarimi basarisiz. PC Ethernet/firewall TCP '+str(port)+' kontrol et. '+str(state))
  if not has_hash(run(c,'sha256sum '+remote),digest(p)):raise ValueError('RAM aktarim hash hatasi: '+key)
  print(key+': aktarildi, SHA256 dogrulandi',flush=True)
 def status(c,b,m,armed):
@@ -123,12 +153,21 @@ def observe(b):
    if t:t.close()
  raise TimeoutError('RAM acilisi dogrulanamadi. Flash yazilmadi. Fisi cikar/tak stok sistemi geri acmali; otomatik yeniden deneme yapma.')
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--bundle',type=Path,default=Path.cwd());g=p.add_mutually_exclusive_group();g.add_argument('--check',action='store_true');g.add_argument('--prepare',action='store_true');g.add_argument('--boot',action='store_true');a=p.parse_args()
- b=a.bundle.resolve();m=verify_bundle(b);password=getpass.getpass('Modemin sUser sifresi: ');c=TelnetClient('192.168.1.1',timeout=10);listener=None;loaded=False;jumped=False
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--bundle',type=Path,default=Path.cwd());p.add_argument('--port',type=int,default=0,help='PC TCP portu; 0=Windows tarafindan serbest port secilir');g=p.add_mutually_exclusive_group();g.add_argument('--check',action='store_true');g.add_argument('--prepare',action='store_true');g.add_argument('--boot',action='store_true');g.add_argument('--listen-test',action='store_true',help='Yalniz paket ve yerel dinleyici kontrolu; modeme baglanmaz');g.add_argument('--bundle-check',action='store_true',help='Yalniz dosya SHA256/ABI kontrolu; modeme baglanmaz');a=p.parse_args()
+ if not 0<=a.port<=65535:p.error('--port 0..65535 olmali')
+ b=a.bundle.resolve();m=verify_bundle(b)
+ if a.bundle_check:
+  print(json.dumps({'bundle_verified':True,'transfer_protocol':m['transfer_protocol'],'device_access':False}));return
+ if a.listen_test:
+  with open_listener(a.port) as probe:print(json.dumps({'bundle_verified':True,'tcp_address':probe.getsockname()[0],'tcp_port':probe.getsockname()[1],'device_access':False}))
+  return
+ password=getpass.getpass('Modemin sUser sifresi: ');c=TelnetClient('192.168.1.1',timeout=10);listener=None;loaded=False;jumped=False;firewall=None
  try:
   c.login('sUser',password);password='';identity=verify_stock(c,m);print(json.dumps(identity,indent=2),flush=True)
   if not a.prepare and not a.boot:return
-  listener=socket.socket();listener.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);listener.bind(('192.168.1.2',18869));listener.listen(1);listener.settimeout(50)
+  listener=open_listener(a.port);port=listener.getsockname()[1]
+  print('RAM aktarim TCP portu: '+str(port)+' (PC 192.168.1.2, modem 192.168.1.1)',flush=True)
+  firewall=add_firewall(port)
   upload_small(c,b/'ramfetch','/tmp/mf297d-ramfetch');upload_small(c,b/'ramcommit','/tmp/mf297d-ramcommit')
   for key,n,remote in FILES:transfer(c,listener,key,b/n,remote)
   transfer(c,listener,'prepare',b/'mf297d_ramboot_prepare.ko','/tmp/mf297d_ramboot.ko');run(c,'insmod /tmp/mf297d_ramboot.ko',90);loaded=True;status(c,b,m,False)
@@ -151,4 +190,5 @@ def main():
    except Exception:pass
   c.close()
   if listener:listener.close()
+  remove_firewall(firewall)
 if __name__=='__main__':main()

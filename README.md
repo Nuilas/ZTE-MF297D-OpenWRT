@@ -95,7 +95,9 @@ Telnet zaten açıksa doğrudan ikinci adıma geçebilirsin.
 
 ### 2. Windows: stoktan RAM OpenWrt'ye geç
 
-PowerShell'i aç. Aşağıdaki komutları **PC Windows'ta**, sırasıyla çalıştır:
+Önce [RAM aktarım portu düzeltmesini](https://github.com/ozgunokan/ZTE-MF297D-OpenWRT/releases/download/mf297d-2026.11.28-install-kit/MF297D-Stok-RAM-Port-Fix.zip) indir. ZIP'teki `stock-ram` klasörünün tamamını kullan; yalnız EXE'yi değiştirme. Kernel ve geçiş modülleri aynı kalır; EXE, aktarım yardımcısı ve manifest birlikte güncellenir.
+
+PowerShell'i **Yönetici olarak** aç. Aşağıdaki komutları **PC Windows'ta**, sırasıyla çalıştır:
 
 ```powershell
 cd C:\MF297D\MF297D-Ilk-Kurulum\stock-ram
@@ -107,6 +109,12 @@ Sorulduğunda birinci adımda sakladığın sUser parolasını gir.
 Bu araç dosyaları Telnet üzerinden aktarır; **TFTP sunucusu ve stokta kexec kurmak
 gerekmez**. Önce stok ARM32 yükleyicisi RAM'deki ARM64 OpenWrt'yi açar.
 NAND ve ENV bu adımda yazılmaz. Açılması için yaklaşık 90 saniye bekle.
+
+RAM aracı serbest TCP portunu otomatik seçer. Windows'un ayırabildiği eski
+`18869` portu zorunlu değildir. Yalnız seçilen port ve modem IP'si için geçici
+güvenlik duvarı izni eklenir, çıkışta kaldırılır. Modeme bağlanmadan doğrulama:
+`--bundle-check` ve `--listen-test`. Yeni aktarım sürümü yerel sentetik testlerden
+geçti; bu sürümle gerçek stoktan RAM geçişi yeniden denenmedi.
 
 ### 3. PC Ubuntu: hazır paketi aç ve cihazı hazırla
 

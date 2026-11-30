@@ -343,7 +343,10 @@ class CwmpServers:
             for port, secure in listeners:
                 if port is None:
                     continue
-                server = ThreadingHTTPServer((self.host, port), CwmpHandler)
+                try:
+                    server = ThreadingHTTPServer((self.host, port), CwmpHandler)
+                except OSError as error:
+                    raise RuntimeError(f'ACS dinleyicisi açılamadı: TCP {self.host}:{port}. {error}') from error
                 server.daemon_threads = True
                 server.engine = self.engine
                 if secure:

@@ -1,4 +1,5 @@
 import json
+import hashlib
 import re
 import secrets
 import socket
@@ -71,6 +72,28 @@ class Manager:
             raise RuntimeError('Modem ayar yazma durumunu doğrulamadı')
         return result
 
+    def _select_cleanup_file(self, serial):
+        if not isinstance(serial, str) or not serial:
+            raise RuntimeError('Modem seri numarası okunamadı')
+        directory = self.data_dir / 'device-cleanup'
+        directory.mkdir(exist_ok=True)
+        def path_for(value):
+            return directory / (hashlib.sha256(value.encode('utf-8')).hexdigest() + '.json')
+        legacy = self.data_dir / 'cleanup-pending.json'
+        if legacy.exists():
+            record = json.loads(legacy.read_text(encoding='utf-8'))
+            previous = record.get('serial')
+            if not isinstance(previous, str) or not previous:
+                raise RuntimeError('Eski temizlik kaydında cihaz kimliği eksik; kayıt korunuyor')
+            destination = path_for(previous)
+            if destination.exists():
+                # Never overwrite either device's existing recovery information.
+                destination = directory / ('legacy-' + str(time.time_ns()) + '.json')
+            legacy.replace(destination)
+            if previous != serial:
+                self.log('Önceki cihazın temizlik kaydı ayrı saklandı; yeni cihazın hazırlığı devam ediyor')
+        self.cleanup_file = path_for(serial)
+
     def start(self, adapter):
         if self.engine:
             raise RuntimeError('ACS zaten çalışıyor')
@@ -82,7 +105,9 @@ class Manager:
             try:
                 probe.bind(('0.0.0.0', port))
             except OSError as error:
-                raise RuntimeError(f'{port} portu kullanımda. Diğer ACS/web sunucusunu kapatın.') from error
+                if getattr(error, 'winerror', None) == 10013:
+                    raise RuntimeError(f'Windows TCP {port} portunu açmaya izin vermedi (WinError 10013). Henüz Ethernet ayarı değiştirilmedi.') from error
+                raise RuntimeError(f'{port} portu kullanımda veya açılamıyor. Diğer ACS/web sunucusunu kontrol edin. {error}') from error
             finally:
                 probe.close()
         EthernetServices.find_interface(adapter['Name'], adapter['MacAddress'])
@@ -101,23 +126,36 @@ class Manager:
             snapshot_path.write_text(json.dumps(self.original_network, indent=2), encoding='utf-8')
         self.adapter = adapter
         self.stopping.clear()
+        stage = 'Ethernet IP adresini hazırlama'
         try:
+            self.log('Ethernet IP adresi hazırlanıyor: 192.168.50.1')
             windows_net.set_ipv4(adapter, '192.168.50.1')
+            stage = 'Windows güvenlik duvarı kuralları'
             self.rules = windows_net.FirewallRules()
             self.rules.add(adapter, '192.168.50.1', '192.168.50.2', tcp=(80,443,8015), udp=(53,67,123))
+            stage = 'ACS HTTP/HTTPS dinleyicileri'
             self.engine = CwmpEngine(logger=self.log)
             self.servers = CwmpServers(self.engine, '192.168.50.1', self.data_dir / 'certificates', extra_http_ports=(8015,))
             self.servers.start()
+            self.log('ACS TCP 80 / 443 / 8015 dinleyicileri hazır')
+            stage = 'Npcap Ethernet paket yakalama'
             self.network = EthernetServices(adapter['Name'], adapter['MacAddress'], logger=self.log)
             self.network.start()
             self.status = 'Modem bekleniyor — kablo WAN’da olmalı'
             threading.Thread(target=self._bootstrap, daemon=True).start()
-        except Exception:
-            self._close_services()
+        except Exception as error:
+            self.log(f'Başlatma başarısız — {stage}: {error}')
+            try:
+                self._close_services()
+            except Exception as cleanup_error:
+                self.log('Servis kapatma hatası: ' + str(cleanup_error))
             if self.original_network:
-                windows_net.restore(self.original_network)
-                snapshot_path.unlink(missing_ok=True)
-            raise
+                try:
+                    windows_net.restore(self.original_network)
+                    snapshot_path.unlink(missing_ok=True)
+                except Exception as restore_error:
+                    self.log('Ethernet geri yükleme hatası; kayıt korundu: ' + str(restore_error))
+            raise RuntimeError(f'{stage}: {error}') from error
 
     def _bootstrap(self):
         try:
@@ -129,6 +167,7 @@ class Manager:
                 raise RuntimeError('User.1 hesabı sUser değil; bu firmware için otomatik işlem yapılmadı')
             self.original_period = baseline.get(PERIOD, '3600')
             self.original_inform_enable = baseline.get(INFORM_ENABLE, '1')
+            self._select_cleanup_file(engine.device['serial'])
             if self.cleanup_file.exists():
                 recovery = json.loads(self.cleanup_file.read_text(encoding='utf-8'))
                 if recovery.get('serial') != engine.device['serial']:

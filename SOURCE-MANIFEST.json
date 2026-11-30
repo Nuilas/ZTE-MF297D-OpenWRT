@@ -502,8 +502,8 @@
       "sha256": "c4230c9e34be602a27703a8acbb2ddcf56e65169e65878c5fe69623ff97b19c5"
     },
     "README.md": {
-      "bytes": 12726,
-      "sha256": "49f2cfd748bd8cd72c265435b69df81893d05ce622eb0f0e3b1afec61fb35ce6"
+      "bytes": 13530,
+      "sha256": "80cac8f3bd2ac36f1427a14a2f45d0825d60ae679768d3d54274ea9556766adf"
     },
     "reference/env-writer/README.md": {
       "bytes": 961,
@@ -614,12 +614,12 @@
       "sha256": "35c79aa8f1eadd8255649fcec2e24f704315e89f787344c25847ff261f04b3bb"
     },
     "stock/boot.py": {
-      "bytes": 10908,
-      "sha256": "4ae98a9c3df673acbc232aa2d9e6eacca0cacf07b347206ac7cff931738932af"
+      "bytes": 13876,
+      "sha256": "5234f0c8f0f3a527320d7db7caed77f1f21943e6ec7a3c8730d5cfe8f2def858"
     },
     "stock/build.py": {
-      "bytes": 1987,
-      "sha256": "edd0416100a3a54aa6d8897662bed5aae6d868dd76eda173a7376b4da4a039e1"
+      "bytes": 2034,
+      "sha256": "befdf89746cc199b61b8d9da9e86f36607205824153cfa6de05c4525c0fa392b"
     },
     "stock/erase_tail.c": {
       "bytes": 2885,
@@ -674,16 +674,16 @@
       "sha256": "f66d5b136e588db072c8545adaa975b3e87078aaf806685332ff0e4e33f48c05"
     },
     "stock/loader/ramfetch.c": {
-      "bytes": 2987,
-      "sha256": "674dc42df3642e2127f3df876e545b23b791591bcc5f995723d72fe55f9e672a"
+      "bytes": 3259,
+      "sha256": "f637b40e418f1cb70af3d523e0bfe45432a7853af6c18fb06ae5e593be00b8a4"
     },
     "stock/prepare_install.py": {
       "bytes": 13811,
       "sha256": "d64573c4559543ac75a88ce0f71acc69c90ae4ee313693fd517da11c9733ff0b"
     },
     "stock/README.md": {
-      "bytes": 6954,
-      "sha256": "73064bd147d4ca5e67f4e202099db2bbd856a95b99f031a4d16a350bf8f9bdb4"
+      "bytes": 7860,
+      "sha256": "a936b51fb7594f6b52c7e1aeb29f74009398493713e83e16664f74a68b9a40d9"
     },
     "stock/telnet_client.py": {
       "bytes": 3953,
@@ -770,20 +770,20 @@
       "sha256": "a14c14fd4ddfd0ee38f79df78773a3c31247b88af10cd0d4f2ab494a4e3dd602"
     },
     "tools/windows-manager/controller.py": {
-      "bytes": 14034,
-      "sha256": "4d7e7a2fc0dbc04721064e1ecad8f12e9ae553c4b0e95e56f31100b19be8d3e5"
+      "bytes": 16392,
+      "sha256": "5d5458900fdb6ce15392eae52a86509f5242c76e0e682aba19851a46b22fd462"
     },
     "tools/windows-manager/cwmp.py": {
-      "bytes": 16218,
-      "sha256": "2d100fd1726a6f7df3102a3a66a18db0592997035881ee425c228b65c7a993a4"
+      "bytes": 16400,
+      "sha256": "6f7704a754319238037a523a2ceca0d59aa1147676db1d7d4dc65fb7e7207315"
     },
     "tools/windows-manager/flash_backup.py": {
       "bytes": 11540,
       "sha256": "1f8ff6ca699ad16581e00969572e5034bf52b2cb3a2b0e5b9672d2a5e0478a57"
     },
     "tools/windows-manager/gui.py": {
-      "bytes": 20341,
-      "sha256": "88e86b141024407ce1691acbf2876307e485e9c7cd13a988a3ffa37746dd93d5"
+      "bytes": 21171,
+      "sha256": "c0de8a192839ed36c5d6168e925a9dba027abbe157c21f72c38001ef216d328b"
     },
     "tools/windows-manager/LICENSE.txt": {
       "bytes": 1056,
@@ -818,8 +818,8 @@
       "sha256": "358bdbf5ec961a55483a83a2d3e014b5c5d794c167fc64cf92eb359ac1f455d5"
     },
     "tools/windows-manager/README.md": {
-      "bytes": 5170,
-      "sha256": "d4ef794cd492c19d1b5aad5256990b5a0392bcc294c2f2f0816eca4ebbbce49f"
+      "bytes": 6041,
+      "sha256": "e98cf37855c13265168bce65cd6e7ec2e2ab748fd70c898a9ccc92fb7661317c"
     },
     "tools/windows-manager/requirements.txt": {
       "bytes": 54,
@@ -830,8 +830,8 @@
       "sha256": "b2d3c387c9387b24d6f53718e6dc704aff5b109cc101b9ed6b98a94d172eec26"
     },
     "tools/windows-manager/test_app.py": {
-      "bytes": 11544,
-      "sha256": "794b0c35bc456c3532754db49bd33be1f778a6e5221b4892feab772631840cef"
+      "bytes": 15603,
+      "sha256": "1104df61b937158c16d041e5f8db8365c3dbffb9602efe930630fbeec1075f0e"
     },
     "tools/windows-manager/test_flash_backup.py": {
       "bytes": 3177,
@@ -842,8 +842,8 @@
       "sha256": "ec174e34d6e80357849fb7ca2e680d8170bc470488dd9a6d5fe8c7cf620b5296"
     },
     "tools/windows-manager/windows_net.py": {
-      "bytes": 6625,
-      "sha256": "c1676b2fda9c4fe1b8aa0f4d2c5924555540b8e66b8cd50cea43f1e64ff04b6d"
+      "bytes": 6988,
+      "sha256": "4d25d5100018ac5e9541eddc482c6b6d6e1f2899fc30b3b4e2921ac760320ba2"
     },
     "nss/HOST-TX-TUNING.md": {
       "bytes": 8281,
@@ -992,6 +992,14 @@
     "nss/tests/test-nfc-i2c.py": {
       "bytes": 2428,
       "sha256": "935472ef588a9ffa2e4834d56d240e6a2e4143b70c833c658c7e755f8c544afc"
+    },
+    "stock/tests/test_transport.py": {
+      "bytes": 3036,
+      "sha256": "67715cf417b67f7b0488e93c724f78edc955db5c7db549818b77410b8256f25d"
+    },
+    "stock/tests/test_ramfetch_transport.py": {
+      "bytes": 2364,
+      "sha256": "38d88bf47cc62c0a5a6d6d4fd54c18eb4581319202be9fdbc534eef8b75534ac"
     }
   }
 }

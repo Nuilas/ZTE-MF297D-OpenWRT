@@ -69,9 +69,15 @@ def wait_ipv4_ready(address, timeout=20):
                 probe.bind((address, 0))
             return
         except OSError as error:
-            if error.winerror != 10049:
+            code = getattr(error, 'winerror', None)
+            if code not in (10049, 10013):
                 raise
             if time.monotonic() >= deadline:
+                if code == 10013:
+                    raise RuntimeError(
+                        'Windows seçili Ethernet adresinde TCP soketine erişimi reddetti '
+                        f'({address}, WinError 10013). Adres hazır olana kadar {timeout} saniye beklendi.'
+                    ) from error
                 raise RuntimeError(
                     'Windows Ethernet IP adresini kullanima hazirlayamadi: '
                     + address + '. Kablo baglantisini ve IP cakismasini kontrol edin.'
