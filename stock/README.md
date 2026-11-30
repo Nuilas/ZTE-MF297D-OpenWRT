@@ -3,7 +3,7 @@
 ## Stok MF297D B18: ilk kurulum
 
 **Tek paket: [MF297D-Ilk-Kurulum.zip](https://github.com/ozgunokan/ZTE-MF297D-OpenWRT/releases/tag/mf297d-2026.11.28-install-kit).**
-ZIP içinde yönetici 1.0.5, düzeltilmiş stok RAM yükleyicisi, kernel, RAM dosya sistemi,
+ZIP içinde yönetici 1.0.7, düzeltilmiş stok RAM yükleyicisi, kernel, RAM dosya sistemi,
 NAND imajı, kexec ve kurulum araçları hazırdır. Dosya derlemeniz veya ayrı ayrı
 imaj seçmeniz gerekmez. Tam stok yedeği varsayılan olarak alınmaz.
 
@@ -27,12 +27,12 @@ NAND yazılırken gücü kesmeyin. RESET kurtarması kurulup doğrulanmadan stok
 
 PC Ethernet adresi RAM/kurulum boyunca `192.168.1.2`, maske `255.255.255.0`
 olmalı; Ethernet ağ geçidi ve DNS boş kalsın. Modem `192.168.1.1`.
-Yönetici 1.0.5 pencere kapanırken eski Ethernet ayarını geri yüklemez.
+Yönetici 1.0.7 pencere kapanırken eski Ethernet ayarını geri yüklemez.
 Telnet zaten açıksa doğrudan ikinci adıma geçebilirsin.
 
 ### 2. Windows: stoktan RAM OpenWrt'ye geç
 
-Önce [RAM aktarım portu düzeltme paketini](https://github.com/ozgunokan/ZTE-MF297D-OpenWRT/releases/download/mf297d-2026.11.28-install-kit/MF297D-Stok-RAM-Port-Fix.zip) indir. ZIP'teki `stock-ram` klasörünün tamamını kullan; yalnız EXE'yi değiştirme. Kernel ve geçiş modülleri aynı kalır; EXE, aktarım yardımcısı ve manifest birlikte güncellenir.
+Güncel ilk kurulum ZIP’indeki `stock-ram` klasörü otomatik port seçimini içerir. Klasördeki dosyaları birlikte kullanın.
 
 PowerShell'i **Yönetici olarak** aç. Aşağıdaki komutları **PC Windows'ta**, sırasıyla çalıştır:
 
@@ -135,7 +135,7 @@ bu belge yeni paketle ilk kurulum yapanlar için gerekli değildir.
 
 ### Bu pakette düzeltilenler
 
-- Yönetici 1.0.5: Ethernet adresinin hazır olmasını bekleme, NIC seçimini koruma,
+- Yönetici 1.0.7: Ethernet adresinin hazır olmasını bekleme, NIC seçimini koruma,
   paket yakalama protokollerini önceden yükleme ve 8015 ACS desteği.
 - Uygulama içinde numaralı yönergeler; modem gelince bekleme animasyonunun durması.
 - Pencere kapanırken Ethernet'i eski ayara döndürmenin kaldırılması.
