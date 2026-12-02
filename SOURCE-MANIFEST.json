@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29",
+  "generated": "2026-12-03",
   "files": {
     ".gitattributes": {
       "bytes": 45,
@@ -142,8 +142,8 @@
       "sha256": "414e51d446bcedad6df68912bc557ce3c7bd13a9f7b0c6bbab4432d389f4cdc7"
     },
     "nss/build.sh": {
-      "bytes": 2028,
-      "sha256": "1941ecb2bd9aa182312937e1db2042724c33fa17e4d30cd9488b38855d447442"
+      "bytes": 2080,
+      "sha256": "d82529e653283adfa1b5cc7ea27237dfe83556b80b9e2ece2153c5c322a7aed0"
     },
     "nss/config/initramfs.config": {
       "bytes": 304575,
@@ -154,8 +154,8 @@
       "sha256": "6beefde7c21cf7a6e1171bb22149e0ea66a94f0345f34f307a6099903d667584"
     },
     "nss/configure.sh": {
-      "bytes": 1814,
-      "sha256": "05d0c89b66dc32dc0fccb953f3ead131b3225e2e4207206bd9aaad11d09ed1d5"
+      "bytes": 1865,
+      "sha256": "6972f4f7318b9cf65c7def8d940fb5cb096bfcb1c582d0a5382e49c002e9e2d9"
     },
     "nss/feed-overlay/qca-nss-drv/patches/0990-nss-queue-registration-on-available-cpus.patch": {
       "bytes": 1187,
@@ -198,8 +198,8 @@
       "sha256": "2719cf03b04c693d0b4a96a614239a059e65ab72d73174dc118f1d1c7f7d0a64"
     },
     "nss/overlay/files/etc/config/network": {
-      "bytes": 712,
-      "sha256": "8425c6b78037286c124967270048da488b6ac5ff6a0903571bafc9bff724704e"
+      "bytes": 802,
+      "sha256": "afe325e62775e984d9aacd111c4ff22c1bc3ae9da14dbde9b8ed7a3ed5c83116"
     },
     "nss/overlay/files/etc/config/nss": {
       "bytes": 159,
@@ -502,8 +502,8 @@
       "sha256": "c4230c9e34be602a27703a8acbb2ddcf56e65169e65878c5fe69623ff97b19c5"
     },
     "README.md": {
-      "bytes": 13034,
-      "sha256": "7b1d2af9e1d3817a98d8063aa3f46e829694acaad8523cf3623fe0405323cbf9"
+      "bytes": 13359,
+      "sha256": "88108f815035c59dc8af0e9954b7eafc3c9f2d8e2c3962054d2b9c5ac7ab6042"
     },
     "reference/env-writer/README.md": {
       "bytes": 961,
@@ -1004,6 +1004,30 @@
     "docs/INSTALL-KIT-20261201.md": {
       "bytes": 1919,
       "sha256": "8fcdb19215c9d4e0777de12639b27f36fb679bbbb84444abe3459e51b487a493"
+    },
+    "nss/QMAP.md": {
+      "bytes": 3547,
+      "sha256": "9c00f1feaf75cbe07d3ef4598b0fa4f1c03cc79337b2b936121ccd4b40fe1cb7"
+    },
+    "nss/overlay/files/etc/uci-defaults/97-mf297d-qmap": {
+      "bytes": 487,
+      "sha256": "2799d5d9ab52d2d102b868e91816ae9d69c5e0e3434b1ea2d6934aadab971cf6"
+    },
+    "nss/tools/enable-qmap.py": {
+      "bytes": 3689,
+      "sha256": "70304c7a5563155284649ca017c0ff200678dd855d1522ef03eec8618c6eaed3"
+    },
+    "nss/patches/uqmi-qmap.patch": {
+      "bytes": 6218,
+      "sha256": "da06391f0c4990d8cad89f8a5241b4aa39a0239c849493cd0284d91b0bee648c"
+    },
+    "nss/tests/test_qmap.py": {
+      "bytes": 6631,
+      "sha256": "ee712acd591d3d52f7c6feb50ee01c675a2d19070766ade8f1cdf29723947c7e"
+    },
+    "nss/tests/fixtures/qmi.sh.pre-qmap": {
+      "bytes": 18014,
+      "sha256": "334913b4d4c7e0f2dc3c06a2341eb095b11185e329ac8d66ca4f2a135ba64fdb"
     }
   }
 }

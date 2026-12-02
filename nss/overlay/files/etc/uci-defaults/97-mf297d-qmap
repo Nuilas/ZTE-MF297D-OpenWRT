@@ -1,0 +1,14 @@
+#!/bin/sh
+# Only migrate missing options. Preserve APN/PIN, auto, device and explicit qmap=0.
+[ "$(cat /tmp/sysinfo/board_name 2>/dev/null)" = 'zte,mf297d' ] || exit 0
+[ "$(uci -q get network.lte.proto)" = qmi ] || exit 0
+changed=0
+for pair in qmap:1 mux_id:1 dl_max_size:16384 dl_max_count:32; do
+	key=${pair%%:*}
+	if ! uci -q get "network.lte.$key" >/dev/null; then
+		uci set "network.lte.$key=${pair#*:}" || exit 1
+		changed=1
+	fi
+done
+[ "$changed" = 0 ] || uci commit network
+exit 0

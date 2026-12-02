@@ -1,0 +1,169 @@
+--- a/qmi.sh
++++ b/qmi.sh
+@@ -30,7 +30,25 @@
+ 	proto_config_add_int plmn
+ 	proto_config_add_int timeout
+ 	proto_config_add_int mtu
++	proto_config_add_boolean qmap
++	proto_config_add_int mux_id
++	proto_config_add_int dl_max_size
++	proto_config_add_int dl_max_count
+ 	proto_config_add_defaults
++}
++
++# Select the requested mux, never an unrelated first upper interface.
++proto_qmi_qmap_find_mux() {
++	local upper actual expected
++	expected=$(printf '0x%02x' "$2") || return 1
++	for upper in /sys/class/net/"$1"/upper_*; do
++		[ -r "$upper/qmap/mux_id" ] || continue
++		actual=$(cat "$upper/qmap/mux_id")
++		[ "$actual" = "$expected" ] || continue
++		printf '%s\n' "${upper##*/upper_}"
++		return 0
++	done
++	return 1
+ }
+ 
+ proto_qmi_setup() {
+@@ -49,6 +67,15 @@
+ 
+ 	local profile v6profile devpath dhcp dhcpv6 autoconnect plmn timeout
+ 	json_get_vars profile v6profile devpath dhcp dhcpv6 autoconnect plmn timeout
++
++	local qmap mux_id dl_max_size dl_max_count
++	json_get_vars qmap mux_id dl_max_size dl_max_count
++	# netifd only learns new proto options when it restarts: read uci directly too
++	: "${qmap:=$(uci -q get network.$interface.qmap)}"
++	: "${mux_id:=$(uci -q get network.$interface.mux_id)}"
++	: "${dl_max_size:=$(uci -q get network.$interface.dl_max_size)}"
++	: "${dl_max_count:=$(uci -q get network.$interface.dl_max_count)}"
++	local muxif="" ep_iface=""
+ 
+ 	[ "$timeout" = "" ] && timeout="10"
+ 
+@@ -271,6 +298,85 @@
+ 		echo "Y" > /sys/class/net/$ifname/qmi/raw_ip
+ 	fi
+ 
++	# QMAP: the modem packs many IP packets into one USB transfer (downlink
++	# aggregation) and qmi_wwan's qmimux splits them again in the kernel.
++	# This cuts the per-packet USB/IRQ/softirq cost on slow CPUs.
++	if [ "$qmap" = 1 ]; then
++		[ -f /sys/class/net/$ifname/qmi/add_mux ] || {
++			proto_notify_error "$interface" QMAP_UNSUPPORTED
++			return 1
++		}
++		: "${mux_id:=1}"
++		: "${dl_max_size:=16384}"
++		: "${dl_max_count:=32}"
++		local got_size dl_proto ul_proto
++		local number
++		for number in "$mux_id" "$dl_max_size" "$dl_max_count"; do
++			case "$number" in ''|0*|*[!0-9]*|??????????*)
++				proto_notify_error "$interface" QMAP_INVALID_CONFIG; return 1;;
++			esac
++		done
++		[ "$mux_id" -ge 1 ] && [ "$mux_id" -le 254 ] &&
++		[ "$dl_max_size" -ge 2048 ] && [ "$dl_max_size" -le 65535 ] &&
++		[ "$dl_max_count" -ge 1 ] && [ "$dl_max_count" -le 255 ] || {
++			proto_notify_error "$interface" QMAP_INVALID_CONFIG; return 1
++		}
++		ep_iface=$(cat "$devpath/bInterfaceNumber" 2>/dev/null)
++		case "$ep_iface" in ''|*[!0-9a-fA-F]*|???)
++			proto_notify_error "$interface" QMAP_INVALID_ENDPOINT; return 1;;
++		esac
++		ep_iface=$((0x$ep_iface))
++
++		uqmi -s -d "$device" -t 2000 --wda-set-data-format raw-ip \
++			--dl-aggregation-protocol qmap \
++			--dl-datagram-max-count "$dl_max_count" \
++			--dl-datagram-max-size "$dl_max_size" \
++			--ul-aggregation-protocol qmap > /dev/null 2>&1 || {
++			proto_notify_error "$interface" QMAP_FORMAT_FAILED; return 1
++		}
++		json_load "$(uqmi -s -d "$device" -t 1000 --wda-get-data-format)"
++		json_get_var dataformat link-layer-protocol
++		json_get_var dl_proto downlink-data-aggregation-protocol
++		json_get_var ul_proto data-aggregation-protocol
++		json_get_var got_size downlink-data-aggregation-max-size
++
++		if [ "$dataformat" = "raw-ip" ] && [ "$dl_proto" = "qmap" ] && [ "$ul_proto" = "qmap" ]; then
++			case "$got_size" in ''|*[!0-9]*|??????????*) got_size=$dl_max_size;; esac
++			[ "$got_size" -ge 2048 ] && [ "$got_size" -le 65535 ] || {
++				proto_notify_error "$interface" QMAP_INVALID_FORMAT; return 1
++			}
++			echo "QMAP enabled: mux $mux_id, dl max size $got_size, endpoint iface $ep_iface"
++			/sbin/ip link set dev $ifname down
++			echo "Y" > /sys/class/net/$ifname/qmi/raw_ip
++			# usbnet sizes its RX URBs from the MTU: make room for a full aggregate.
++			# It refuses (EDOM) an MTU that is a multiple of the USB packet size.
++			local urb_mtu=$got_size
++			[ $((urb_mtu % 512)) -eq 0 ] && urb_mtu=$((urb_mtu + 1))
++			/sbin/ip link set dev $ifname mtu "$urb_mtu" || {
++				echo "Unable to set $ifname MTU to $urb_mtu for QMAP"
++				proto_notify_error "$interface" QMAP_MTU_FAILED
++				return 1
++			}
++			muxif=$(proto_qmi_qmap_find_mux "$ifname" "$mux_id")
++			[ -n "$muxif" ] || {
++				echo "$mux_id" > /sys/class/net/$ifname/qmi/add_mux
++				muxif=$(proto_qmi_qmap_find_mux "$ifname" "$mux_id")
++			}
++			/sbin/ip link set dev $ifname up
++			if [ -n "$muxif" ]; then
++				/sbin/ip link set dev "$muxif" mtu "${mtu:-1500}" up
++			else
++				echo "QMAP mux device missing"
++				proto_notify_error "$interface" QMAP_MUX_FAILED
++				return 1
++			fi
++		else
++			echo "Modem refused QMAP (link=$dataformat dl=$dl_proto ul=$ul_proto); reboot before disabling QMAP"
++			proto_notify_error "$interface" QMAP_FORMAT_FAILED
++			return 1
++		fi
++	fi
++
+ 	uqmi -s -d "$device" -t 1000 --sync > /dev/null 2>&1
+ 
+ 	uqmi -s -d "$device" -t 20000 --network-register > /dev/null 2>&1
+@@ -356,6 +462,14 @@
+ 
+ 		uqmi -s -d "$device" -t 1000 --set-client-id wds,"$cid_4" --set-ip-family ipv4 > /dev/null 2>&1
+ 
++		[ -n "$muxif" ] && {
++			uqmi -s -d "$device" -t 1000 --set-client-id wds,"$cid_4" \
++				--bind-mux "$mux_id" --endpoint-type hsusb --endpoint-iface "$ep_iface" > /dev/null 2>&1 || {
++				uqmi -s -d "$device" -t 1000 --set-client-id wds,"$cid_4" --release-client-id wds >/dev/null 2>&1
++				proto_notify_error "$interface" QMAP_BIND_FAILED; return 1
++			}
++		}
++
+ 		pdh_4=$(uqmi -s -d "$device" -t 5000 --set-client-id wds,"$cid_4" \
+ 			--start-network \
+ 			${apn:+--apn $apn} \
+@@ -393,6 +507,14 @@
+ 
+ 		uqmi -s -d "$device" -t 1000 --set-client-id wds,"$cid_6" --set-ip-family ipv6 > /dev/null 2>&1
+ 
++		[ -n "$muxif" ] && {
++			uqmi -s -d "$device" -t 1000 --set-client-id wds,"$cid_6" \
++				--bind-mux "$mux_id" --endpoint-type hsusb --endpoint-iface "$ep_iface" > /dev/null 2>&1 || {
++				uqmi -s -d "$device" -t 1000 --set-client-id wds,"$cid_6" --release-client-id wds >/dev/null 2>&1
++				proto_notify_error "$interface" QMAP_BIND_FAILED; return 1
++			}
++		}
++
+ 		: "${v6apn:=${apn}}"
+ 		: "${v6profile:=${profile}}"
+ 
+@@ -422,6 +544,8 @@
+ 			return 1
+ 		}
+ 	}
++
++	[ -n "$muxif" ] && ifname="$muxif"
+ 
+ 	echo "Setting up $ifname"
+ 	proto_init_update "$ifname" 1

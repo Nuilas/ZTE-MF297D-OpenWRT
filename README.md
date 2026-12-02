@@ -1,5 +1,12 @@
 # ZTE MF297D — OpenWrt + NSS ve LuCI güncelleme
 
+## LTE QMAP kaynak entegrasyonu
+
+LTE veri yolu için QMAP/qmimux desteği derlemeye eklendi. QMI modem yönetimi
+korunur; watchdog değiştirilmez. Ubuntu derleme komutu, ayarlar ve geri dönüş:
+[QMAP kurulumu ve doğrulama](nss/QMAP.md). Mevcut Release imajları bu kaynak
+değişikliğiyle yeniden derlenmiş değildir.
+
 ## Xray/VPN performans düzeltmeleri (kaynak güncellemesi)
 
 Sorumluluk reddi. Cihazın bilinen bir brick kurtarma yöntemi yok. Uart erişimi bulamadık. Cihazınızı brick ederseniz çöp etmiş olursunuz. Sorumluluk tamamen size aittir.
