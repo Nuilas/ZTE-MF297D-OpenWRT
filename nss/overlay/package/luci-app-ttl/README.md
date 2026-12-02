@@ -4,6 +4,12 @@ Set a fixed outgoing IPv4 TTL, with an optional IPv6 Hop Limit, from **Network â
 Default TTL: **64**. Disabled by default. English is the source language; an optional Turkish translation is included.
 
 The OpenWrt package name is **`luci-app-ttl`**.
+Package 1.0.2-r3 reduces idle watcher overhead: network/rule reconciliation runs
+every 30 seconds instead of every 3 seconds. Interface hotplug and configuration
+reload still apply changes immediately. The 3-second ECM safety check now reads
+kernel state with shell builtins and starts a repair only when needed. Firewall
+configuration changes also trigger a reload. TTL enforcement and the NSS policy
+are unchanged; this is not a VPN throughput claim.
 It was built and tested on the MF297D OpenWrt 6.18.60 NSS port. Other devices/builds have not been hardware-tested.
 Requires modern JavaScript LuCI, firewall4/nftables, nftables JSON support, and rpcd.
 

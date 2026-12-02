@@ -13,4 +13,4 @@ start_service() {
 }
 reload_service() { /usr/sbin/mf297d-ttl apply; }
 stop_service() { /usr/sbin/mf297d-ttl stop; }
-service_triggers() { procd_add_reload_trigger 'mf297d-ttl'; }
+service_triggers() { procd_add_reload_trigger 'mf297d-ttl' 'firewall'; }

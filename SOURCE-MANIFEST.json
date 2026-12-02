@@ -303,7 +303,7 @@
     },
     "nss/overlay/package/luci-app-ttl/Makefile": {
       "bytes": 435,
-      "sha256": "731b5a8d01764210db061a16be73f73e4d8b602ac585d6d69de518c08a7e4c8d"
+      "sha256": "1454da855999174fbb2068218f4b4cedf5b20cf4404573e52f8e6f5604920c2b"
     },
     "nss/overlay/package/luci-app-ttl/po/templates/ttl.pot": {
       "bytes": 1137,
@@ -314,8 +314,8 @@
       "sha256": "3d1b3e6e8923439f5a9d94f7e0df03a2d04fede4aa771da995792a39d8cad5c7"
     },
     "nss/overlay/package/luci-app-ttl/README.md": {
-      "bytes": 6224,
-      "sha256": "0194d4a03bbd2ba754660056367164f3cf3302e0402d318fffe8850a97d9d53c"
+      "bytes": 6677,
+      "sha256": "286e3b24491e92ec53b18181f9b37c06c09052674a6191988f8baf3a839bf481"
     },
     "nss/overlay/package/luci-app-ttl/root/etc/config/mf297d-ttl": {
       "bytes": 142,
@@ -326,8 +326,8 @@
       "sha256": "9c646373c9648f77e73f924c9aab696debcc5e45ed68618686b024318c0fa5f3"
     },
     "nss/overlay/package/luci-app-ttl/root/etc/init.d/mf297d-ttl": {
-      "bytes": 507,
-      "sha256": "8b09ba4abccae8a5a4c7b3e84b89772232f96b75b305543ef1bd765704262b15"
+      "bytes": 518,
+      "sha256": "8f29a1aff8a9c7dde9d0cd660200fc4077674b820ab80eea1e8506e31b6d1caa"
     },
     "nss/overlay/package/luci-app-ttl/root/etc/uci-defaults/95-mf297d-ttl": {
       "bytes": 74,
@@ -338,8 +338,8 @@
       "sha256": "a0c739fda5dfd81c34d13030e5b54dbaa8bcd4bd611fde63f6f3ebaf648c6a4f"
     },
     "nss/overlay/package/luci-app-ttl/root/usr/sbin/mf297d-ttl": {
-      "bytes": 6738,
-      "sha256": "4f225e9a63c889215448c44352ceb239222f75a02772b046f497d12aa299d5f8"
+      "bytes": 7714,
+      "sha256": "b39807fec496078f1fe319a091dd2dc8dddce06b62703061e7a748ba4f2de502"
     },
     "nss/overlay/package/luci-app-ttl/root/usr/share/luci/menu.d/luci-app-ttl.json": {
       "bytes": 277,
@@ -502,8 +502,8 @@
       "sha256": "c4230c9e34be602a27703a8acbb2ddcf56e65169e65878c5fe69623ff97b19c5"
     },
     "README.md": {
-      "bytes": 13359,
-      "sha256": "88108f815035c59dc8af0e9954b7eafc3c9f2d8e2c3962054d2b9c5ac7ab6042"
+      "bytes": 13547,
+      "sha256": "6ba3701839a40a21cf36bdd2a3d424a9ecd2302e9cb5fb2a0206a813246ce868"
     },
     "reference/env-writer/README.md": {
       "bytes": 961,
@@ -1028,6 +1028,14 @@
     "nss/tests/fixtures/qmi.sh.pre-qmap": {
       "bytes": 18014,
       "sha256": "334913b4d4c7e0f2dc3c06a2341eb095b11185e329ac8d66ca4f2a135ba64fdb"
+    },
+    "nss/overlay/package/luci-app-ttl/tests/test_watch.py": {
+      "bytes": 3467,
+      "sha256": "838fb79b9b25603c0893495b490a753f67091bd65a7e4de3e4edb8f943ba1a3b"
+    },
+    "docs/TTL-WATCH-CPU.md": {
+      "bytes": 2641,
+      "sha256": "ca986bafa49c73cd51b34e5d15c25b62ed5289a31d59d2d287b77b1e4c568d78"
     }
   }
 }

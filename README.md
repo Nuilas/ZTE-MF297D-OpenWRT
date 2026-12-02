@@ -1,5 +1,8 @@
 # ZTE MF297D — OpenWrt + NSS ve LuCI güncelleme
 
+TTL izleyicisinin boşta yaptığı ağır sorgular azaltıldı; arayüz olayları ve
+kısa ECM koruma kontrolü korunuyor. [Değişiklik ve cihaz CPU ölçümü](docs/TTL-WATCH-CPU.md).
+
 ## LTE QMAP kaynak entegrasyonu
 
 LTE veri yolu için QMAP/qmimux desteği derlemeye eklendi. QMI modem yönetimi
