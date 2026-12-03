@@ -44,6 +44,11 @@ WPA2/WPA3 SAE-mixed, güçlü size özel PSK. Sonradan seçtiğiniz kanalı/PSK'
 şablon yükleyerek ezmeyin. Bölge/DFS ve güç limitlerini yerel kurala göre kullanın.
 Beacon görmek, istemciyle aktarım hızı/menzil/uzun süre kararlılık testi değildir.
 
+5 GHz (`QCN6122`) stok `bdwlan.b60` hedef güç tablosunun `18.00 dBm` sınırını
+güvenli aralıkta (`22.00 dBm`) iyileştirme ve `nss.general.enable_rps='1'`
+ayarları için isteğe bağlı rehbere (`docs/5GHZ-TXPOWER-TUNING.md`) ve
+`tools/patch_qcn6122_txpower.py` aracına bakın.
+
 ## LTE
 
 Modem USB 19d2:1485; test modeli MF297D, baseband
