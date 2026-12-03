@@ -474,8 +474,8 @@
       "sha256": "7b7dbc8094156398eb25c955b0bfe98c2a292a054cecf2424d43df456e877005"
     },
     "nss/tools/package-build.py": {
-      "bytes": 2536,
-      "sha256": "1d71195bfc22fbcea467584f5098c8e7371dc8918931a2eb5f87d022b7f2f947"
+      "bytes": 2640,
+      "sha256": "19f037e8f0a704105645a22a45a4d7d8b20db852f0c74d4c88210138cebdc511"
     },
     "nss/tools/package-sysupgrade.py": {
       "bytes": 3547,
@@ -502,8 +502,8 @@
       "sha256": "c4230c9e34be602a27703a8acbb2ddcf56e65169e65878c5fe69623ff97b19c5"
     },
     "README.md": {
-      "bytes": 13547,
-      "sha256": "6ba3701839a40a21cf36bdd2a3d424a9ecd2302e9cb5fb2a0206a813246ce868"
+      "bytes": 13687,
+      "sha256": "ec56e69c7c8b533afb7bdb3cdb2fd1b1ceec172c559351c1f230662aeb95404f"
     },
     "reference/env-writer/README.md": {
       "bytes": 961,
@@ -1036,6 +1036,18 @@
     "docs/TTL-WATCH-CPU.md": {
       "bytes": 2641,
       "sha256": "ca986bafa49c73cd51b34e5d15c25b62ed5289a31d59d2d287b77b1e4c568d78"
+    },
+    "nss/tools/check-module-abi.py": {
+      "bytes": 3021,
+      "sha256": "5447ff35beafb6e18cf5fc26dd1f7ddd8958b08c0ef22fdf1309f3d8648a5bdd"
+    },
+    "nss/tests/test_module_abi.py": {
+      "bytes": 1907,
+      "sha256": "e00409fb7b02422ddd0aa2fc0471cd41c2c914f79051372e0bb49253de76b375"
+    },
+    "docs/MODULE-ABI-CHECK.md": {
+      "bytes": 1897,
+      "sha256": "23c73647a9a271525d7f1d69d8f0953cfb60e7388269a0708208f9ba92a922c5"
     }
   }
 }

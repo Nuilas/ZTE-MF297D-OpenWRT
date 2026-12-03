@@ -4,6 +4,7 @@ p=argparse.ArgumentParser();p.add_argument('--tree',type=Path,required=True);p.a
 t=a.tree.resolve();destination=a.out.resolve();destination.mkdir(parents=True,exist_ok=True)
 temporary=tempfile.TemporaryDirectory(prefix='.mf297d-build-',dir=destination);o=Path(temporary.name)
 k=t/'build_dir/target-aarch64_cortex-a53_musl/linux-qualcommax_ipq50xx'
+subprocess.run([sys.executable,str(Path(__file__).with_name('check-module-abi.py')),str(t)],check=True)
 if a.profile=='initramfs':
  source=t/'bin/targets/qualcommax/ipq50xx/openwrt-qualcommax-ipq50xx-zte_mf297d-initramfs-uImage.itb';assert source.is_file();shutil.copyfile(source,o/'openwrt-mf297d-nss-initramfs.itb')
 else:

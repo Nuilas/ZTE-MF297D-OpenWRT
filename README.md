@@ -1,5 +1,8 @@
 # ZTE MF297D — OpenWrt + NSS ve LuCI güncelleme
 
+Çekirdekle uyumsuz eski Wi-Fi/NSS modüllerinin firmware'e girmesini engelleyen
+[modül ABI kontrolü](docs/MODULE-ABI-CHECK.md) eklendi.
+
 TTL izleyicisinin boşta yaptığı ağır sorgular azaltıldı; arayüz olayları ve
 kısa ECM koruma kontrolü korunuyor. [Değişiklik ve cihaz CPU ölçümü](docs/TTL-WATCH-CPU.md).
 
